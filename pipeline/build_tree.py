@@ -37,10 +37,22 @@ RESULTS = {"1-0": 0, "1/2-1/2": 1, "0-1": 2}
 
 # Deeper counting inside the curated openings (SAN prefix -> max ply).
 DEEP_ROOTS = {
-    "e4 e5 Nf3 Nc6 Bc4": 24,                   # Italian
-    "e4 e5 Nf3 Nc6 Bb5": 24,                   # Ruy Lopez
-    "e4 c6": 22,                               # Caro-Kann
-    "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6": 26,  # Najdorf
+    # Curated openings (site/curated). Broad roots get less extra depth than
+    # narrow ones, so the path cap isn't spent on rare side lines.
+    "e4 e5 Nf3 Nc6 Bc4": 28,                   # Italian
+    "e4 e5 Nf3 Nc6 Bb5": 28,                   # Ruy Lopez
+    "e4 e5 Nf3 Nc6 d4": 24,                    # Scotch
+    "e4 e5 Nc3": 22,                           # Vienna
+    "e4 e5 f4": 22,                            # King's Gambit
+    "d4 d5 c4": 22,                            # Queen's Gambit / QGD / Slav
+    "d4 d5 Bf4": 22,                           # London
+    "d4 Nf6 Bf4": 22,                          # London vs ...Nf6
+    "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6": 30,  # Najdorf
+    "e4 c6": 24,                               # Caro-Kann
+    "e4 e6": 22,                               # French
+    "e4 d5": 22,                               # Scandinavian
+    "e4 d6 d4 Nf6 Nc3 g6": 24,                 # Pirc
+    "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6": 26,          # King's Indian
 }
 
 COMMENT_RE = re.compile(r"\{[^}]*\}")
