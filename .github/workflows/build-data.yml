@@ -1,13 +1,17 @@
 name: Build opening data
 
-# Run by hand from the Actions tab: streams one Lichess monthly dump in the
-# cloud, builds the opening tree and commits the JSON. Nothing runs on a laptop.
+# Streams one Lichess monthly dump in the cloud, builds the opening tree,
+# commits the JSON and redeploys the site. Nothing runs on a laptop.
+# Runs by itself on the 5th of each month (previous month's dump), or by hand
+# from the Actions tab.
 on:
+  schedule:
+    - cron: "0 6 5 * *"
   workflow_dispatch:
     inputs:
       month:
-        description: "Lichess dump month (YYYY-MM)"
-        default: "2026-11"
+        description: "Lichess dump month (YYYY-MM); blank = last month"
+        default: ""
       max_games:
         description: "Games to read from the stream"
         default: "10000000"
@@ -20,24 +24,37 @@ on:
 
 permissions:
   contents: write
+  actions: write
+
+concurrency:
+  group: build-data
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 345
+    env:
+      MONTH: ${{ inputs.month }}
+      MAX_GAMES: ${{ inputs.max_games || '10000000' }}
+      MAX_PLY: ${{ inputs.max_ply || '14' }}
+      MIN_GAMES: ${{ inputs.min_games || '20' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
       - run: pip install -r pipeline/requirements.txt
+      - name: Pick month
+        run: |
+          if [ -z "$MONTH" ]; then MONTH=$(date -u -d "$(date -u +%Y-%m-01) -1 month" +%Y-%m); fi
+          echo "MONTH=$MONTH" >> "$GITHUB_ENV"
+          echo "Building from $MONTH"
       - name: Build tree
         run: |
           python pipeline/build_tree.py \
-            --source "https://database.lichess.org/standard/lichess_db_standard_rated_${{ inputs.month }}.pgn.zst" \
-            --max-games ${{ inputs.max_games }} \
-            --max-ply ${{ inputs.max_ply }} \
-            --min-games ${{ inputs.min_games }} \
+            --source "https://database.lichess.org/standard/lichess_db_standard_rated_${MONTH}.pgn.zst" \
+            --max-games "$MAX_GAMES" --max-ply "$MAX_PLY" --min-games "$MIN_GAMES" \
             --out site/data/tree.json
           ls -l site/data
       - name: Commit data
@@ -45,5 +62,10 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add site/data/tree.json
-          git commit -m "Opening data: ${{ inputs.month }}, ${{ inputs.max_games }} games" || echo "No changes"
+          git commit -m "Opening data: $MONTH, $MAX_GAMES games" || { echo "No changes"; exit 0; }
+          git pull --rebase
           git push
+      - name: Redeploy site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy-pages.yml --ref main

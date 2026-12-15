@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chess opening trainer (preview)</title>
+<link rel="stylesheet" href="vendor/chessground/chessground.base.css">
+<link rel="stylesheet" href="vendor/chessground/chessground.brown.css">
+<link rel="stylesheet" href="vendor/chessground/chessground.cburnett.css">
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; background: #f4f4f2; color: #222; }
+  h1 { font-size: 1.1rem; margin: 0 0 4px; }
+  .note { font-size: .85rem; color: #666; margin: 0 0 12px; }
+  .wrap { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; }
+  #board { width: min(92vw, 480px); aspect-ratio: 1; }
+  .panel { flex: 1; min-width: 260px; max-width: 480px; }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  td { padding: 5px 6px; border-bottom: 1px solid #ddd; }
+  tr.move { cursor: pointer; }
+  tr.move:hover { background: #e8e8e4; }
+  .bar { display: flex; height: 12px; width: 120px; border: 1px solid #999; }
+  .bar span:nth-child(1) { background: #fff; }
+  .bar span:nth-child(2) { background: #999; }
+  .bar span:nth-child(3) { background: #333; }
+  button { margin: 8px 6px 0 0; padding: 6px 12px; }
+  #line { font-size: .85rem; margin-top: 8px; min-height: 1.2em; }
+</style>
+</head>
+<body>
+<h1>Chess opening trainer: data preview</h1>
+<p class="note">Work in progress. This preview shows all rating bands combined (blitz, rapid and classical, Lichess). Click a move, or play it on the board.</p>
+<div class="wrap">
+  <div id="board"></div>
+  <div class="panel">
+    <div id="src" class="note"></div>
+    <table id="moves"></table>
+    <button id="back">◀ Back</button><button id="reset">Reset</button>
+    <div id="line"></div>
+  </div>
+</div>
+<script type="module">
+import { Chessground } from './vendor/chessground/chessground.min.js';
+import { Chess, SQUARES } from './vendor/chess.js/chess.js';
+
+let tree;
+for (const f of ['data/tree.json', 'data/sample-1m.json']) {
+  const r = await fetch(f);
+  if (r.ok) { tree = await r.json(); document.getElementById('src').textContent =
+    `Data: ${tree.meta.games_kept.toLocaleString()} games (${f.includes('sample') ? 'sample' : 'full build'})`; break; }
+}
+
+const game = new Chess();
+const epd = () => game.fen().split(' ').slice(0, 4).join(' ');
+const cg = Chessground(document.getElementById('board'), {
+  movable: { free: false, events: { after: (from, to) => play({ from, to, promotion: 'q' }) } },
+});
+
+function dests() {
+  const d = new Map();
+  for (const s of SQUARES) {
+    const ms = game.moves({ square: s, verbose: true });
+    if (ms.length) d.set(s, ms.map(m => m.to));
+  }
+  return d;
+}
+
+function play(mv) {
+  try { game.move(mv); } catch { }
+  render();
+}
+
+function render() {
+  const turn = game.turn() === 'w' ? 'white' : 'black';
+  cg.set({ fen: game.fen(), turnColor: turn, movable: { color: turn, dests: dests() } });
+  const node = tree.pos[epd()] || {};
+  const rows = Object.entries(node).map(([san, c]) => {
+    const w = c.filter((_, i) => i % 3 === 0).reduce((a, b) => a + b, 0);
+    const d = c.filter((_, i) => i % 3 === 1).reduce((a, b) => a + b, 0);
+    const b = c.filter((_, i) => i % 3 === 2).reduce((a, b) => a + b, 0);
+    return { san, n: w + d + b, w, d, b };
+  }).sort((x, y) => y.n - x.n);
+  const total = rows.reduce((a, r) => a + r.n, 0);
+  document.getElementById('moves').innerHTML = rows.length ? rows.map(r => `
+    <tr class="move" data-san="${r.san}"><td><b>${r.san}</b></td><td>${(100 * r.n / total).toFixed(1)}%</td>
+    <td>${r.n.toLocaleString()}</td><td><div class="bar">
+      <span style="width:${100 * r.w / r.n}%"></span><span style="width:${100 * r.d / r.n}%"></span><span style="width:${100 * r.b / r.n}%"></span>
+    </div></td></tr>`).join('') : '<tr><td>Out of book: no data for this position.</td></tr>';
+  document.querySelectorAll('tr.move').forEach(tr => tr.onclick = () => play(tr.dataset.san));
+  document.getElementById('line').textContent = game.history().join(' ');
+}
+
+document.getElementById('back').onclick = () => { game.undo(); render(); };
+document.getElementById('reset').onclick = () => { game.reset(); render(); };
+render();
+</script>
+</body>
+</html>
