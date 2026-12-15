@@ -1,7 +1,7 @@
 name: Build opening data
 
 # Builds the opening data in the cloud, several Lichess months at once:
-#   plan  -> picks the months (default: the last 6)
+#   plan  -> picks the months (default: the last 12)
 #   build -> one parallel job per month: streams that month's dump and writes
 #            a partial tree
 #   merge -> sums the months by position, applies the threshold, splits the
@@ -16,13 +16,16 @@ on:
     inputs:
       months_back:
         description: "How many recent months to use (one parallel job each)"
-        default: "6"
+        default: "12"
       games_per_month:
         description: "Games to read from each month's stream"
-        default: "12000000"
+        default: "20000000"
       max_ply:
         description: "Depth for the whole tree (curated openings go deeper)"
-        default: "16"
+        default: "20"
+      max_paths:
+        description: "Move sequences held in memory before rare ones are pruned"
+        default: "26000000"
       min_games:
         description: "Final threshold: drop moves seen fewer times than this"
         default: "20"
@@ -36,9 +39,10 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  MONTHS_BACK: ${{ inputs.months_back || '6' }}
-  GAMES: ${{ inputs.games_per_month || '12000000' }}
-  MAX_PLY: ${{ inputs.max_ply || '16' }}
+  MONTHS_BACK: ${{ inputs.months_back || '12' }}
+  GAMES: ${{ inputs.games_per_month || '20000000' }}
+  MAX_PLY: ${{ inputs.max_ply || '20' }}
+  MAX_PATHS: ${{ inputs.max_paths || '26000000' }}
   MIN_GAMES: ${{ inputs.min_games || '20' }}
 
 jobs:
@@ -72,7 +76,7 @@ jobs:
         run: |
           python pipeline/build_tree.py \
             --source "https://database.lichess.org/standard/lichess_db_standard_rated_${{ matrix.month }}.pgn.zst" \
-            --max-games "$GAMES" --max-ply "$MAX_PLY" --min-games 2 \
+            --max-games "$GAMES" --max-ply "$MAX_PLY" --max-paths "$MAX_PATHS" --min-games 2 \
             --out "partial-${{ matrix.month }}.json.gz"
           ls -l partial-*.json.gz
       - uses: actions/upload-artifact@v4
@@ -82,7 +86,7 @@ jobs:
           retention-days: 3
 
   merge:
-    needs: build
+    needs: [plan, build]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
@@ -102,6 +106,15 @@ jobs:
           for l in a b c d e; do
             curl -sfL -o openings/$l.tsv https://raw.githubusercontent.com/lichess-org/chess-openings/master/$l.tsv
           done
+      - name: Check every month built
+        env:
+          MONTHS: ${{ needs.plan.outputs.months }}
+        run: |
+          want=$(echo "$MONTHS" | jq length)
+          have=$(ls partials/*.json.gz | wc -l)
+          echo "partials: $have of $want"
+          # Publishing with months missing would quietly shrink the live data.
+          [ "$have" -eq "$want" ] || { echo "::error::Only $have of $want months built; not publishing."; exit 1; }
       - name: Merge and shard
         run: |
           ls -l partials

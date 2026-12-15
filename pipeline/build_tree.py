@@ -53,6 +53,15 @@ DEEP_ROOTS = {
     "e4 d5": 22,                               # Scandinavian
     "e4 d6 d4 Nf6 Nc3 g6": 24,                 # Pirc
     "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6": 26,          # King's Indian
+    # Other common move orders into the same openings (roots match move
+    # order, so a transposition would otherwise stop at the default depth).
+    "d4 Nf6 c4 e6 Nc3 d5": 22,                 # QGD via 1...Nf6
+    "d4 Nf6 c4 e6 Nf3 d5": 22,                 # QGD via 1...Nf6 3.Nf3
+    "d4 Nf6 c4 g6 Nf3 Bg7 Nc3 O-O e4 d6": 26,  # King's Indian via 3.Nf3
+    "d4 Nf6 Nf3 d5 Bf4": 22,                   # London via 2.Nf3
+    "d4 d5 Nf3 Nf6 Bf4": 22,                   # London via 2.Nf3
+    "e4 g6 d4 Bg7 Nc3 d6": 24,                 # Pirc via 1...g6
+    "e4 c5 Nf3 d6 Nc3": 20,                    # Najdorf via 3.Nc3 orders
 }
 
 COMMENT_RE = re.compile(r"\{[^}]*\}")
