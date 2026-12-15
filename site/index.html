@@ -48,8 +48,19 @@
 
 <main class="page">
   <section class="intro">
-    <h1>Explore openings</h1>
-    <p id="intro-sub">What real players at your rating actually play, and how it turns out.</p>
+    <div class="intro-text">
+      <h1>Explore openings</h1>
+      <p id="intro-sub">What real players at your rating actually play, and how it turns out.</p>
+    </div>
+    <div class="finder">
+      <div class="search">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input id="search" type="search" placeholder="Find an opening, e.g. Najdorf, London, Fried Liver" autocomplete="off"
+               role="combobox" aria-expanded="false" aria-controls="search-results" aria-label="Find an opening">
+        <ul class="search-results" id="search-results" role="listbox" hidden></ul>
+      </div>
+      <div class="quick" id="quick" aria-label="Popular openings"></div>
+    </div>
   </section>
 
   <div class="layout">

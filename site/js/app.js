@@ -217,6 +217,17 @@ function renderMoves(g, counts) {
   }
   rows.sort((a, b) => b.t.n - a.t.n);
   const total = rows.reduce((s, r) => s + r.t.n, 0);
+
+  // Badges: most played, and the best-scoring move for the side to move
+  // among moves with a real sample (>= 3% of games and >= 50 games).
+  const white = g.turn() === 'w';
+  const score = t => ((white ? t.w : t.b) + t.d / 2) / t.n;
+  let best = null;
+  for (const r of rows) {
+    if (r.t.n >= 50 && r.t.n / total >= 0.03 && (!best || score(r.t) > score(best.t))) best = r;
+  }
+  if (rows.length > 1) rows[0].pop = true;
+  if (best && rows.length > 1) best.best = true;
   const sum = rows.reduce((a, r) => ({ w: a.w + r.t.w, d: a.d + r.t.d, b: a.b + r.t.b, n: a.n + r.t.n }), { w: 0, d: 0, b: 0, n: 0 });
 
   if (widened) {
@@ -230,7 +241,7 @@ function renderMoves(g, counts) {
 
   list.innerHTML = rows.map((r, i) => `
     <li class="move" tabindex="0" data-i="${i}">
-      <span class="who"><span class="san">${esc(r.san)}</span>${r.name ? `<span class="name" title="${esc(r.name)}">${esc(r.name)}</span>` : ''}</span>
+      <span class="who"><span class="san">${esc(r.san)}${r.pop || r.best ? `<span class="tags">${r.pop ? '<span class="tag pop" title="Played most often at this rating">Most played</span>' : ''}${r.best ? `<span class="tag best" title="Best score for ${white ? 'White' : 'Black'} at this rating (moves played in at least 3% of games)">Best results</span>` : ''}</span>` : ''}</span>${r.name ? `<span class="name" title="${esc(r.name)}">${esc(r.name)}</span>` : ''}</span>
       <span class="pl"><span class="played">${pct(r.t.n, total).toFixed(pct(r.t.n, total) < 10 ? 1 : 0)}%</span>
         <span class="share"><i style="width:${pct(r.t.n, rows[0].t.n)}%"></i></span>
         <span class="games">${fmtCount(r.t.n)} games</span></span>
@@ -302,6 +313,86 @@ document.addEventListener('keydown', e => {
   e.preventDefault();
 });
 
+// ---------- opening finder ----------
+const QUICK = [
+  ['Italian Game', 'e4 e5 Nf3 Nc6 Bc4', true],
+  ['Ruy Lopez', 'e4 e5 Nf3 Nc6 Bb5', true],
+  ['Caro-Kann', 'e4 c6', true],
+  ['Sicilian Najdorf', 'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6', true],
+  ['French', 'e4 e6'],
+  ['Scandinavian', 'e4 d5'],
+  ["Queen's Gambit", 'd4 d5 c4'],
+  ['London System', 'd4 d5 Bf4'],
+  ["King's Indian", 'd4 Nf6 c4 g6 Nc3 Bg7 e4 d6'],
+];
+$('quick').innerHTML = '<span class="hint">Popular:</span>' + QUICK.map(([n, m, f], i) =>
+  `<button class="chip${f ? ' featured' : ''}" data-q="${i}" title="${m}">${esc(n)}</button>`).join('');
+$('quick').addEventListener('click', e => {
+  const b = e.target.closest('.chip');
+  if (b) loadLine(QUICK[+b.dataset.q][1]);
+});
+
+function loadLine(moves) {
+  state.line = moves.split(' ');
+  state.cursor = state.line.length;
+  render();
+  if (innerWidth <= 900) document.querySelector('.board-card').scrollIntoView({ behavior: 'smooth' });
+}
+
+let openings = null, results = [], sel = -1;
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/['’]/g, '');
+async function loadOpenings() {
+  if (!openings) {
+    const r = await fetch('openings.json');
+    openings = r.ok ? (await r.json()).map(o => ({ eco: o[0], name: o[1], moves: o[2], games: o[3], key: norm(o[0] + ' ' + o[1]) })) : [];
+  }
+  return openings;
+}
+function moveText(moves) {
+  return moves.split(' ').map((m, i) => (i % 2 === 0 ? `${i / 2 + 1}.${m}` : m)).join(' ');
+}
+async function search(q) {
+  const words = norm(q).split(/\s+/).filter(Boolean);
+  const box = $('search-results');
+  if (!words.length) { box.hidden = true; $('search').setAttribute('aria-expanded', 'false'); return; }
+  const list = await loadOpenings();
+  results = list.filter(o => words.every(w => o.key.includes(w))).slice(0, 8);
+  sel = results.length ? 0 : -1;
+  box.innerHTML = results.length ? results.map((o, i) => `
+    <li role="option" data-i="${i}" aria-selected="${i === sel}">
+      <span class="eco">${o.eco}</span><span class="r-name">${esc(o.name)}</span>
+      <span class="r-games">${fmtCount(o.games)}</span><span class="r-moves">${esc(moveText(o.moves))}</span>
+    </li>`).join('') : '<li class="r-empty">No opening by that name in the data.</li>';
+  box.hidden = false;
+  $('search').setAttribute('aria-expanded', 'true');
+}
+function pickResult(i) {
+  const o = results[i];
+  if (!o) return;
+  $('search').value = '';
+  $('search-results').hidden = true;
+  $('search').blur();
+  loadLine(o.moves);
+}
+$('search').addEventListener('focus', loadOpenings);
+$('search').addEventListener('input', e => search(e.target.value));
+$('search').addEventListener('keydown', e => {
+  const items = [...$('search-results').querySelectorAll('li[data-i]')];
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    if (!items.length) return;
+    sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+    items.forEach((li, i) => li.setAttribute('aria-selected', String(i === sel)));
+    items[sel].scrollIntoView({ block: 'nearest' });
+  } else if (e.key === 'Enter') { e.preventDefault(); pickResult(sel); }
+  else if (e.key === 'Escape') { $('search-results').hidden = true; }
+});
+$('search-results').addEventListener('mousedown', e => {
+  const li = e.target.closest('li[data-i]');
+  if (li) { e.preventDefault(); pickResult(+li.dataset.i); }
+});
+$('search').addEventListener('blur', () => setTimeout(() => { $('search-results').hidden = true; }, 100));
+
 // ---------- start ----------
 (async () => {
   try {
@@ -314,7 +405,9 @@ document.addEventListener('keydown', e => {
     const g = new Chess();
     for (const san of fromUrl) { try { g.move(san); state.line.push(san); } catch { break; } }
     state.cursor = state.line.length;
+    cg.set({ animation: { enabled: false } }); // don't animate from the start position on load
     render();
+    cg.set({ animation: { enabled: true } });
     if (firstVisit) { $('pop-welcome').hidden = false; openRating(true); }
   } catch (err) {
     $('moves').innerHTML = `<li class="empty-state"><strong>Data not available</strong>${esc(String(err.message || err))}</li>`;
