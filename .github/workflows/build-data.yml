@@ -1,0 +1,49 @@
+name: Build opening data
+
+# Run by hand from the Actions tab: streams one Lichess monthly dump in the
+# cloud, builds the opening tree and commits the JSON. Nothing runs on a laptop.
+on:
+  workflow_dispatch:
+    inputs:
+      month:
+        description: "Lichess dump month (YYYY-MM)"
+        default: "2026-11"
+      max_games:
+        description: "Games to read from the stream"
+        default: "10000000"
+      max_ply:
+        description: "Depth for the whole tree (curated openings go deeper)"
+        default: "14"
+      min_games:
+        description: "Drop moves seen fewer times than this"
+        default: "20"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r pipeline/requirements.txt
+      - name: Build tree
+        run: |
+          python pipeline/build_tree.py \
+            --source "https://database.lichess.org/standard/lichess_db_standard_rated_${{ inputs.month }}.pgn.zst" \
+            --max-games ${{ inputs.max_games }} \
+            --max-ply ${{ inputs.max_ply }} \
+            --min-games ${{ inputs.min_games }} \
+            --out site/data/tree.json
+          ls -l site/data
+      - name: Commit data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/data/tree.json
+          git commit -m "Opening data: ${{ inputs.month }}, ${{ inputs.max_games }} games" || echo "No changes"
+          git push
