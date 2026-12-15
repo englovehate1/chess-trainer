@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice · Opening Trainer</title>
+<meta name="description" content="Learn chess openings by rating: real move frequencies and results from millions of Lichess games.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%23b4532a'/><text x='50' y='70' font-size='60' text-anchor='middle' fill='%23fffaf2'>♞</text></svg>">
+<link rel="stylesheet" href="vendor/chessground/chessground.base.css">
+<link rel="stylesheet" href="vendor/chessground/chessground.cburnett.css">
+<link rel="stylesheet" href="css/board.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="./">
+      <span class="brand-mark" aria-hidden="true">♞</span>
+      <span class="brand-name">Opening Trainer</span>
+      <span class="badge">beta</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a class="nav-link" href="./">Openings</a>
+      <a class="nav-link" href="board.html">Explore</a>
+      <a class="nav-link active" href="practice.html" aria-current="page">Practice</a>
+      <span class="nav-link soon" title="Coming soon">Repertoire <small>soon</small></span>
+      <span class="nav-link soon" title="Coming soon">Endgames <small>soon</small></span>
+    </nav>
+    <div class="rating-menu">
+      <button class="rating-pill" id="rating-pill" aria-haspopup="dialog" aria-expanded="false" aria-controls="rating-pop">
+        <span class="rp-label">Rating</span>
+        <span class="rp-value" id="rating-value">1200–1800</span>
+        <span class="rp-caret" aria-hidden="true">▾</span>
+      </button>
+      <div class="rating-pop" id="rating-pop" role="dialog" aria-label="Your rating" hidden>
+        <p class="pop-welcome" id="pop-welcome" hidden>Welcome! Pick your rating so the moves match players at your level. You can change it any time up here.</p>
+        <div class="pop-head">
+          <strong>Your rating</strong>
+          <span class="hint">Lichess ratings</span>
+        </div>
+        <div class="bands" id="bands" role="group" aria-label="Rating bands"></div>
+        <p class="hint small" id="band-hint"></p>
+        <p class="hint small pop-note">Play on Chess.com? Its ratings run lower: Lichess 1500 is roughly Chess.com 1100–1300.<br>Games: blitz, rapid and classical (no bullet).</p>
+        <button class="pop-done" id="pop-done">Done</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+  <div class="layout">
+    <section class="board-col">
+      <div class="card board-card">
+        <div class="opening-title">
+          <span class="eco" id="eco">—</span>
+          <h2 id="opening-name">Practice</h2>
+        </div>
+        <div class="board-row">
+          <div class="board-wrap"><div id="board" class="cg-wrap-host"></div></div>
+        </div>
+        <div class="controls" role="toolbar" aria-label="Practice controls">
+          <button class="ctl wide" id="btn-hint" title="Hint (H)">💡 Hint</button>
+          <button class="ctl wide" id="btn-undo" title="Take back your last move (←)">↶ Take back</button>
+          <span class="spacer"></span>
+          <button class="ctl wide" id="btn-flip" title="Flip board (F)">⇅ Flip</button>
+        </div>
+        <div class="coach" id="coach" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="panel-col">
+      <div class="card setup-card" id="setup">
+        <div class="card-head"><h3>Practice an opening</h3></div>
+        <p class="hint">You play your side; the computer plays the other side the way real players at your rating do. You get feedback on every move until the book runs out.</p>
+        <label class="field"><span>Opening</span>
+          <select id="opt-opening"></select>
+        </label>
+        <div class="field"><span>You play</span>
+          <div class="seg" id="opt-side" role="group">
+            <button data-v="white">White</button><button data-v="black">Black</button>
+          </div>
+        </div>
+        <div class="field"><span>Opponent</span>
+          <div class="seg seg-col" id="opt-opp" role="group">
+            <button data-v="real"><b>Like real players</b><small>Any move, as often as it's played at your rating</small></button>
+            <button data-v="main"><b>Main lines</b><small>Only moves played in 10%+ of games</small></button>
+          </div>
+        </div>
+        <label class="check"><input type="checkbox" id="opt-notes" checked> Show opening notes as I go</label>
+        <button class="btn-primary" id="btn-start">Start practice</button>
+      </div>
+
+      <div class="card log-card" id="log-card" hidden>
+        <div class="card-head"><h3>Your moves</h3><span class="hint" id="score"></span></div>
+        <ol class="log" id="log"></ol>
+        <div class="end" id="end" hidden></div>
+        <div class="log-actions">
+          <button class="ctl wide" id="btn-restart">↺ Start again</button>
+          <button class="ctl wide" id="btn-setup">Change opening</button>
+          <a class="ctl wide link-ctl" id="btn-explore" href="board.html">Open in Explore</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <p id="data-credit">Game data: <a href="https://database.lichess.org/" rel="noopener">Lichess open database</a> (CC0).</p>
+  <p>Board: <a href="https://github.com/lichess-org/chessground" rel="noopener">chessground</a> · Rules: <a href="https://github.com/jhlywa/chess.js" rel="noopener">chess.js</a> · <a href="https://github.com/englovehate1/chess-trainer" rel="noopener">Source code</a> (GPL-3.0)</p>
+</footer>
+
+<script type="module" src="js/practice.js"></script>
+</body>
+</html>

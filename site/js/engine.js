@@ -1,11 +1,14 @@
 // Stockfish 19 (lite, single-threaded WASM) in a Web Worker.
-// Only loaded when the evaluation bar is switched on.
+// Only loaded when something needs it (the eval bar, or practice mode).
+// One search runs at a time; starting a new one stops the old one.
 
 const PATH = 'vendor/stockfish/stockfish-19-lite-single.js';
 
 let worker = null;
 let ready = null;
-let current = null; // { fen, white, onInfo }
+let job = null;      // { fen, white, onInfo, resolve, last }
+let skip = 0;        // bestmove lines still owed by searches we stopped
+let skill = 20;
 
 function send(cmd) { worker.postMessage(cmd); }
 
@@ -17,7 +20,8 @@ function start() {
       const line = typeof e.data === 'string' ? e.data : '';
       if (line === 'uciok') send('isready');
       else if (line === 'readyok') resolve();
-      else if (line.startsWith('info') && current) parseInfo(line);
+      else if (line.startsWith('bestmove')) onBest(line);
+      else if (line.startsWith('info') && job && !skip) parseInfo(line);
     };
   });
   send('uci');
@@ -30,31 +34,59 @@ function parseInfo(line) {
   const mate = line.match(/ score mate (-?\d+)/);
   const pv = (line.match(/ pv (.+)$/) || [])[1];
   if (!cp && !mate) return;
+  if (/ multipv (\d+)/.test(line) && !/ multipv 1 /.test(line)) return;
   // UCI scores are from the side to move; convert to White's point of view.
-  const sign = current.white ? 1 : -1;
+  const sign = job.white ? 1 : -1;
   let m = mate ? +mate[1] : null;
   if (m === 0) m = -1; // side to move is already mated
-  current.onInfo({
+  job.last = {
     depth,
     cp: cp ? sign * +cp[1] : null,
     mate: m !== null ? sign * m : null,
     best: pv ? pv.split(' ')[0] : null,
-    fen: current.fen,
+    fen: job.fen,
+  };
+  if (job.onInfo) job.onInfo(job.last);
+}
+
+function onBest(line) {
+  if (skip) { skip--; return; }
+  const j = job;
+  job = null;
+  if (!j) return;
+  const move = line.split(' ')[1];
+  j.resolve({ ...(j.last || { cp: 0, mate: null, fen: j.fen }), best: move && move !== '(none)' ? move : null });
+}
+
+async function run(fen, go, onInfo, level = 20) {
+  await start();
+  if (job) { send('stop'); skip++; job.resolve(null); job = null; }
+  if (level !== skill) { send(`setoption name Skill Level value ${level}`); skill = level; }
+  return new Promise(resolve => {
+    job = { fen, white: fen.split(' ')[1] === 'w', onInfo, resolve, last: null };
+    send('position fen ' + fen);
+    send(go);
   });
 }
 
-/** Analyse a position; onInfo is called as the search deepens. */
-export async function analyse(fen, onInfo, depth = 18) {
-  await start();
-  send('stop');
-  current = { fen, white: fen.split(' ')[1] === 'w', onInfo };
-  send('position fen ' + fen);
-  send('go depth ' + depth);
+/** Analyse a position; onInfo is called as the search deepens. Resolves with the final result. */
+export function analyse(fen, onInfo, depth = 18) {
+  return run(fen, 'go depth ' + depth, onInfo);
+}
+
+/** Final evaluation at a fixed depth (White's point of view), or null if interrupted. */
+export function evaluate(fen, depth = 12) {
+  return run(fen, 'go depth ' + depth);
+}
+
+/** A move for a practice opponent. level 0-20 is Stockfish's Skill Level. Resolves with a UCI move. */
+export async function play(fen, level = 10, movetime = 400) {
+  const r = await run(fen, 'go movetime ' + movetime, null, level);
+  return r && r.best;
 }
 
 export function stop() {
-  if (worker) send('stop');
-  current = null;
+  if (worker && job) { send('stop'); skip++; job.resolve(null); job = null; }
 }
 
 /** White's share of the bar (0-100) from an evaluation. */

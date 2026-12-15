@@ -26,12 +26,13 @@ function renderCards() {
       <section class="group">
         <h3>${title}</h3>
         <div class="cards">${list.map(op => `
-          <a class="op-card" href="${boardLink(op.start)}" data-id="${op.id}">
-            <span class="oc-name">${esc(op.name)}</span>
+          <div class="op-card" data-id="${op.id}">
+            <a class="oc-name stretched" href="${boardLink(op.start)}">${esc(op.name)}</a>
             <span class="oc-moves">${esc(moveText(op.start))}</span>
             <span class="oc-tag">${esc(op.tagline)}</span>
             <span class="oc-stats" id="st-${op.id}"><span class="oc-games">&nbsp;</span></span>
-          </a>`).join('')}
+            <span class="oc-actions"><span class="oc-learn">Learn ›</span><a class="oc-practice" href="practice.html?o=${op.id}">Practise ▸</a></span>
+          </div>`).join('')}
         </div>
       </section>` : '';
   }).join('');

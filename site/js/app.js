@@ -377,6 +377,7 @@ function drawArrows() {
 
 function updateUrl() {
   const h = state.line.slice(0, state.cursor).join(',');
+  $('btn-practice').href = `practice.html?side=${state.orientation}` + (h ? '#' + h : '');
   history.replaceState(null, '', h ? '#' + h : location.pathname);
 }
 
