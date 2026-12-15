@@ -2,33 +2,66 @@
   "id": "caro-kann",
   "name": "Caro-Kann Defence",
   "side": "black",
-  "roots": ["e4 c6"],
+  "tagline": "A solid answer to 1.e4 that keeps the light-squared bishop free.",
+  "roots": [
+    "e4 c6"
+  ],
   "concept": "...c6 prepares ...d5, challenging e4 while keeping the c8 bishop free (unlike the French, where ...e6 shuts it in). The Caro-Kann is solid: Black gets a healthy pawn structure and often a good endgame. The trade-off is a bit less space and slower counterplay.",
   "plans": {
     "white": [
       "In the Advance (e5), use the space: Nf3, Be2, O-O or aggressive tries with g4 and h4 to chase the f5 bishop.",
-      "In the Classical, gain space with h4–h5 and long castling.",
-      "In the Exchange/Panov lines, play against Black's d5 pawn or for a kingside attack with the isolated pawn."
+      "In the Classical, gain space with h4–h5 and long castling."
     ],
     "black": [
       "Develop the light-squared bishop (to f5 or g4) before playing ...e6.",
-      "Strike White's centre with ...c5 (in the Advance) or ...e5/...c5 later.",
-      "Simplify into a good endgame if White over-presses."
+      "Strike White's centre with ...c5 (in the Advance) or ...e5/...c5 later."
     ]
   },
   "notes": [
-    {"line": "e4 c6", "text": "The Caro-Kann. Next comes ...d5, hitting e4. White's main choices are d4 with Nc3, e5 or exd5."},
-    {"line": "e4 c6 d4 d5 e5", "text": "Advance Variation. Black gets the bishop out first with ...Bf5, then ...e6, and later breaks with ...c5."},
-    {"line": "e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2", "text": "The Short System: calm development, O-O, then c3 or c4. Black continues ...c5, ...Nc6 or ...Nd7 and ...Ne7."},
-    {"line": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5", "text": "Classical: Ng3 Bg6 h4 h6 Nf3 Nd7 h5 Bh7. White gains space with the h-pawn; Black is very solid."},
-    {"line": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7", "text": "Karpov Variation: prepares ...Ngf6 without allowing doubled pawns. Beware the famous Nd6 mate (see traps)."},
-    {"line": "e4 c6 d4 d5 exd5 cxd5", "text": "Exchange Variation: symmetrical. White plays Bd3, c3, Bf4; Black ...Nc6, ...Bg4 or ...Qc7 to stop Bf4."},
-    {"line": "e4 c6 d4 d5 exd5 cxd5 c4", "text": "Panov Attack: isolated-pawn positions. White gets active play; Black targets the d4 pawn."},
-    {"line": "e4 c6 Nc3 d5 Nf3", "text": "Two Knights Variation: ...Bg4 pins the knight and is a reliable answer."}
+    {
+      "line": "e4 c6",
+      "text": "The Caro-Kann. Next comes ...d5, hitting e4. White's main choices are d4 with Nc3, e5 or exd5."
+    },
+    {
+      "line": "e4 c6 d4 d5 e5",
+      "text": "Advance Variation. Black gets the bishop out first with ...Bf5, then ...e6, and later breaks with ...c5."
+    },
+    {
+      "line": "e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2",
+      "text": "The Short System: calm development, O-O, then c3 or c4. Black continues ...c5, ...Nc6 or ...Nd7 and ...Ne7."
+    },
+    {
+      "line": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5",
+      "text": "Classical: Ng3 Bg6 h4 h6 Nf3 Nd7 h5 Bh7. White gains space with the h-pawn; Black is very solid."
+    },
+    {
+      "line": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7",
+      "text": "Karpov Variation: prepares ...Ngf6 without allowing doubled pawns. Beware the famous Nd6 mate (see traps)."
+    },
+    {
+      "line": "e4 c6 d4 d5 exd5 cxd5",
+      "text": "Exchange Variation: symmetrical. White plays Bd3, c3, Bf4; Black ...Nc6, ...Bg4 or ...Qc7 to stop Bf4."
+    },
+    {
+      "line": "e4 c6 d4 d5 exd5 cxd5 c4",
+      "text": "Panov Attack: isolated-pawn positions. White gets active play; Black targets the d4 pawn."
+    },
+    {
+      "line": "e4 c6 Nc3 d5 Nf3",
+      "text": "Two Knights Variation: ...Bg4 pins the knight and is a reliable answer."
+    }
   ],
   "traps": [
-    {"name": "Smothered mate on d6", "line": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Qe2 Ngf6 Nd6#", "text": "In the Karpov line, Qe2 sets a trap: the natural ...Ngf6?? allows Nd6 mate, because the e7 pawn is pinned against the king. Play ...Ndf6 first."},
-    {"name": "Ng5 and Bg6+", "line": "e4 c6 Nf3 d5 d3 dxe4 Ng5 exd3 Bxd3 Nf6 Nxf7 Kxf7 Bg6+ hxg6 Qxd8", "text": "After ...dxe4 Ng5 and ...exd3 Bxd3, the natural ...Nf6?? walks into Nxf7! Kxf7 Bg6+, winning the queen. Black scores about 19% below 1600 after ...Nf6. ...h6 is the safe answer."}
+    {
+      "name": "Smothered mate on d6",
+      "line": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Qe2 Ngf6 Nd6#",
+      "text": "In the Karpov line, Qe2 sets a trap: the natural ...Ngf6?? allows Nd6 mate, because the e7 pawn is pinned against the king. Play ...Ndf6 first."
+    },
+    {
+      "name": "Ng5 and Bg6+",
+      "line": "e4 c6 Nf3 d5 d3 dxe4 Ng5 exd3 Bxd3 Nf6 Nxf7 Kxf7 Bg6+ hxg6 Qxd8",
+      "text": "After ...dxe4 Ng5 and ...exd3 Bxd3, the natural ...Nf6?? walks into Nxf7! Kxf7 Bg6+, winning the queen. Black scores about 19% below 1600 after ...Nf6. ...h6 is the safe answer."
+    }
   ],
   "aim": "Black wants to complete development with the bishop outside the pawn chain, then challenge White's centre with ...c5 or ...e5, heading for a sound middlegame or a favourable endgame. White wants to use the extra space for a kingside attack, or pressure in the isolated-pawn structures."
 }

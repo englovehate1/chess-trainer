@@ -2,32 +2,62 @@
   "id": "scandinavian",
   "name": "Scandinavian Defence",
   "side": "black",
-  "roots": ["e4 d5"],
+  "tagline": "Hit e4 on move one, then develop simply and solidly.",
+  "roots": [
+    "e4 d5"
+  ],
   "concept": "Black challenges e4 on move one. After 2.exd5 Qxd5 3.Nc3 the queen has to move again (to a5, d6 or d8), but Black gets a simple, solid setup: ...Nf6, ...Bf5 or ...Bg4, ...c6 and ...e6, similar to a Caro-Kann. 2...Nf6 is the alternative: Black regains the pawn later.",
   "plans": {
     "white": [
       "Develop with tempo on the queen: Nc3, d4, Nf3 and Bc4 or Bd2.",
-      "Use the extra central pawn (d4) and the lead in development.",
-      "Ideas like Bd2 with Nd5 or Nb5 hit the queen on a5."
+      "Use the extra central pawn (d4) and the lead in development."
     ],
     "black": [
       "Get the queen to a safe square, then develop smoothly: ...Nf6, ...Bf5/...Bg4, ...c6, ...e6.",
-      "Keep a solid pawn structure (c6/e6) and castle.",
-      "Aim for a sound, equal middlegame. The Scandinavian is about simplicity, not ambition."
+      "Keep a solid pawn structure (c6/e6) and castle."
     ]
   },
   "notes": [
-    {"line": "e4 d5", "text": "The Scandinavian: an immediate challenge to e4. Almost always exd5 follows."},
-    {"line": "e4 d5 exd5 Qxd5", "text": "The queen recaptures. After Nc3 it must move again, but it's not in real danger if Black knows the safe squares."},
-    {"line": "e4 d5 exd5 Qxd5 Nc3 Qa5", "text": "Main line: d4 Nf6 Nf3 Bf5 (or ...c6 first). The queen on a5 pins the c3 knight and eyes the e1–a5 diagonal."},
-    {"line": "e4 d5 exd5 Qxd5 Nc3 Qd6", "text": "Modern main line: the queen is safe and flexible on d6. Watch for Nb5 hitting it."},
-    {"line": "e4 d5 exd5 Qxd5 Nc3 Qd8", "text": "The most solid retreat. Passive, but very hard to attack."},
-    {"line": "e4 d5 exd5 Nf6", "text": "Black regains the pawn with the knight. d4 Nxd5 is the main line; c4 lets Black gambit with ...c6 or ...e6 (Icelandic)."},
-    {"line": "e4 d5 e5", "text": "White avoids the main lines. ...Bf5 or ...c5 give Black a good French- or Caro-like game with the bishop outside."}
+    {
+      "line": "e4 d5",
+      "text": "The Scandinavian: an immediate challenge to e4. Almost always exd5 follows."
+    },
+    {
+      "line": "e4 d5 exd5 Qxd5",
+      "text": "The queen recaptures. After Nc3 it must move again, but it's not in real danger if Black knows the safe squares."
+    },
+    {
+      "line": "e4 d5 exd5 Qxd5 Nc3 Qa5",
+      "text": "Main line: d4 Nf6 Nf3 Bf5 (or ...c6 first). The queen on a5 pins the c3 knight and eyes the e1–a5 diagonal."
+    },
+    {
+      "line": "e4 d5 exd5 Qxd5 Nc3 Qd6",
+      "text": "Modern main line: the queen is safe and flexible on d6. Watch for Nb5 hitting it."
+    },
+    {
+      "line": "e4 d5 exd5 Qxd5 Nc3 Qd8",
+      "text": "The most solid retreat. Passive, but very hard to attack."
+    },
+    {
+      "line": "e4 d5 exd5 Nf6",
+      "text": "Black regains the pawn with the knight. d4 Nxd5 is the main line; c4 lets Black gambit with ...c6 or ...e6 (Icelandic)."
+    },
+    {
+      "line": "e4 d5 e5",
+      "text": "White avoids the main lines. ...Bf5 or ...c5 give Black a good French- or Caro-like game with the bishop outside."
+    }
   ],
   "traps": [
-    {"name": "...Qc6?? and Bb5", "line": "e4 d5 exd5 Qxd5 Nc3 Qc6 Bb5", "text": "The queen on c6 looks active, but Bb5 attacks it, and taking the bishop runs into Nxb5. Black scores about 8% below 1600 once this happens. Use a5, d6 or d8."},
-    {"name": "Ne5 and Qh5+", "line": "e4 d5 Nf3 dxe4 Ne5 f6 Qh5+ g6 Bc4", "text": "In this sideline, ...f6? weakens the king: Qh5+ g6 and Bc4 threaten mate on f7. Taking the queen with ...gxh5 loses to Bf7#."}
+    {
+      "name": "...Qc6?? and Bb5",
+      "line": "e4 d5 exd5 Qxd5 Nc3 Qc6 Bb5",
+      "text": "The queen on c6 looks active, but Bb5 attacks it, and taking the bishop runs into Nxb5. Black scores about 8% below 1600 once this happens. Use a5, d6 or d8."
+    },
+    {
+      "name": "Ne5 and Qh5+",
+      "line": "e4 d5 Nf3 dxe4 Ne5 f6 Qh5+ g6 Bc4",
+      "text": "In this sideline, ...f6? weakens the king: Qh5+ g6 and Bc4 threaten mate on f7. Taking the queen with ...gxh5 loses to Bf7#."
+    }
   ],
   "aim": "Black wants the Caro-Kann-like structure (pawns on c6 and e6, bishop outside on f5 or g4), safe castling and a solid game. White wants to use the lead in development and the d4 pawn, often with long castling and a kingside pawn advance."
 }

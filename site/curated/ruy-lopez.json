@@ -2,35 +2,74 @@
   "id": "ruy-lopez",
   "name": "Ruy Lopez",
   "side": "white",
-  "roots": ["e4 e5 Nf3 Nc6 Bb5"],
+  "tagline": "Slow pressure on e5 through the c6 knight. Rich, strategic play.",
+  "roots": [
+    "e4 e5 Nf3 Nc6 Bb5"
+  ],
   "concept": "Also called the Spanish. The bishop attacks the knight that defends e5, building long-term pressure rather than an immediate threat. Taking on c6 and then e5 doesn't win a pawn yet (Black has ...Qd4 or ...Qg5). The Ruy leads to rich, strategic games where White slowly squeezes the centre. Black's main replies are 3...a6 (the Morphy Defence) and 3...Nf6 (the Berlin).",
   "plans": {
     "white": [
       "Castle, play Re1 and c3, then d4 to pressure e5.",
-      "Re-route the queen's knight via Nbd2–f1–g3 towards the kingside.",
-      "Keep the bishop: retreat it to a4 and b3, where it eyes f7."
+      "Re-route the queen's knight via Nbd2–f1–g3 towards the kingside."
     ],
     "black": [
       "Hold e5. The whole Ruy is a fight over that pawn.",
-      "Expand on the queenside with ...b5, then ...Na5 and ...c5 to chase the bishop and gain space.",
-      "Look for the ...d5 break when development allows it."
+      "Expand on the queenside with ...b5, then ...Na5 and ...c5 to chase the bishop and gain space."
     ]
   },
   "notes": [
-    {"line": "e4 e5 Nf3 Nc6 Bb5", "text": "The Ruy Lopez. No immediate threat on e5 (Bxc6 dxc6 Nxe5 is met by ...Qd4), but the pressure lasts the whole game."},
-    {"line": "e4 e5 Nf3 Nc6 Bb5 a6", "text": "Morphy Defence: Black asks the bishop. Ba4 keeps the pressure; Bxc6 (the Exchange Variation) gives Black the bishop pair but doubled c-pawns."},
-    {"line": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O", "text": "White leaves e4 en prise: ...Nxe4 (the Open Ruy) is met by d4 or Re1, regaining the pawn with active play."},
-    {"line": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7", "text": "The Closed Ruy. Typical continuation: Re1 b5 Bb3 d6 c3 O-O h3, then slow manoeuvring. White prepares d4; Black plays ...Na5 and ...c5 or the ...Re8/...Bf8 setups."},
-    {"line": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 O-O c3 d5", "text": "The Marshall Attack: Black gives a pawn for a fierce kingside attack. Many club players avoid it by playing a4 or h3 on move 8 instead of c3."},
-    {"line": "e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6", "text": "Exchange Variation: White plans d4 and a simple endgame. After the pawns come off, White's 4-v-3 kingside majority can make a passed pawn, while Black's doubled c-pawns can't. Black has the two bishops in return."},
-    {"line": "e4 e5 Nf3 Nc6 Bb5 Nf6", "text": "Berlin Defence: very solid. The main line O-O Nxe4 d4 leads to the famous Berlin endgame. At club level, d3 is a simpler way to keep pieces on."},
-    {"line": "e4 e5 Nf3 Nc6 Bb5 Bc5", "text": "Classical Defence: active, but c3 and d4 gain time on the bishop."},
-    {"line": "e4 e5 Nf3 Nc6 Bb5 d6", "text": "Steinitz Defence: solid but cramped. White gets a free hand in the centre with d4."},
-    {"line": "e4 e5 Nf3 Nc6 Bb5 Nd4", "text": "Bird's Defence: Black swaps knights, leaving a pawn on d4. Nxd4 exd4 O-O gives White an easy lead in development."}
+    {
+      "line": "e4 e5 Nf3 Nc6 Bb5",
+      "text": "The Ruy Lopez. No immediate threat on e5 (Bxc6 dxc6 Nxe5 is met by ...Qd4), but the pressure lasts the whole game."
+    },
+    {
+      "line": "e4 e5 Nf3 Nc6 Bb5 a6",
+      "text": "Morphy Defence: Black asks the bishop. Ba4 keeps the pressure; Bxc6 (the Exchange Variation) gives Black the bishop pair but doubled c-pawns."
+    },
+    {
+      "line": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O",
+      "text": "White leaves e4 en prise: ...Nxe4 (the Open Ruy) is met by d4 or Re1, regaining the pawn with active play."
+    },
+    {
+      "line": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7",
+      "text": "The Closed Ruy. Typical continuation: Re1 b5 Bb3 d6 c3 O-O h3, then slow manoeuvring. White prepares d4; Black plays ...Na5 and ...c5 or the ...Re8/...Bf8 setups."
+    },
+    {
+      "line": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 O-O c3 d5",
+      "text": "The Marshall Attack: Black gives a pawn for a fierce kingside attack. Many club players avoid it by playing a4 or h3 on move 8 instead of c3."
+    },
+    {
+      "line": "e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6",
+      "text": "Exchange Variation: White aims for d4 and an endgame where the 4-v-3 kingside majority makes a passed pawn. Black has the two bishops in return."
+    },
+    {
+      "line": "e4 e5 Nf3 Nc6 Bb5 Nf6",
+      "text": "Berlin Defence: very solid. The main line O-O Nxe4 d4 leads to the famous Berlin endgame. At club level, d3 is a simpler way to keep pieces on."
+    },
+    {
+      "line": "e4 e5 Nf3 Nc6 Bb5 Bc5",
+      "text": "Classical Defence: active, but c3 and d4 gain time on the bishop."
+    },
+    {
+      "line": "e4 e5 Nf3 Nc6 Bb5 d6",
+      "text": "Steinitz Defence: solid but cramped. White gets a free hand in the centre with d4."
+    },
+    {
+      "line": "e4 e5 Nf3 Nc6 Bb5 Nd4",
+      "text": "Bird's Defence: Black swaps knights, leaving a pawn on d4. Nxd4 exd4 O-O gives White an easy lead in development."
+    }
   ],
   "traps": [
-    {"name": "Noah's Ark trap", "line": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 d6 d4 b5 Bb3 Nxd4 Nxd4 exd4 Qxd4 c5 Qd5 Be6 Qc6+ Bd7 Qd5 c4", "text": "If White recaptures on d4 with the queen, ...c5 and ...c4 trap the bishop on b3. A classic way White loses a piece. Recapture carefully (c3 instead of Qxd4)."},
-    {"name": "Nxe5 isn't free", "line": "e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 Nxe5 Qd4", "text": "After Bxc6, grabbing e5 runs into ...Qd4, forking the knight and e4. Black wins the pawn back with a good game."}
+    {
+      "name": "Noah's Ark trap",
+      "line": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 d6 d4 b5 Bb3 Nxd4 Nxd4 exd4 Qxd4 c5 Qd5 Be6 Qc6+ Bd7 Qd5 c4",
+      "text": "If White recaptures on d4 with the queen, ...c5 and ...c4 trap the bishop on b3. A classic way White loses a piece. Recapture carefully (c3 instead of Qxd4)."
+    },
+    {
+      "name": "Nxe5 isn't free",
+      "line": "e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 Nxe5 Qd4",
+      "text": "After Bxc6, grabbing e5 runs into ...Qd4, forking the knight and e4. Black wins the pawn back with a good game."
+    }
   ],
   "aim": "White wants d4 with pressure on e5, the knight on g3 and a slow kingside build-up, or in the Exchange Variation the better endgame. Black wants to hold e5, gain queenside space with ...b5/...c5, and break with ...d5 when possible."
 }

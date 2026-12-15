@@ -2,6 +2,7 @@
   "id": "french",
   "name": "French Defence",
   "side": "black",
+  "tagline": "Locked pawn chains: Black attacks White's centre from below with ...c5.",
   "roots": [
     "e4 e6"
   ],
@@ -9,13 +10,11 @@
   "plans": {
     "white": [
       "Gain space with e5 and attack on the kingside, where the space advantage is.",
-      "Defend d4, the base of the pawn chain, with c3, Nf3 and sometimes Be3.",
-      "In the Winawer, use the bishop pair and the dark squares Black has weakened."
+      "Defend d4, the base of the pawn chain, with c3, Nf3 and sometimes Be3."
     ],
     "black": [
       "Hit d4 with ...c5, ...Nc6 and ...Qb6 (and sometimes ...Ne7–f5).",
-      "Challenge e5 with ...f6 when the timing is right.",
-      "Find a job for the c8 bishop: ...b6 and ...Ba6, or ...Bd7–b5, or trade it."
+      "Challenge e5 with ...f6 when the timing is right."
     ]
   },
   "notes": [

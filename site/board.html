@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explore · Opening Trainer</title>
+<meta name="description" content="Learn chess openings by rating: real move frequencies and results from millions of Lichess games.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%23b4532a'/><text x='50' y='70' font-size='60' text-anchor='middle' fill='%23fffaf2'>♞</text></svg>">
+<link rel="stylesheet" href="vendor/chessground/chessground.base.css">
+<link rel="stylesheet" href="vendor/chessground/chessground.cburnett.css">
+<link rel="stylesheet" href="css/board.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="./">
+      <span class="brand-mark" aria-hidden="true">♞</span>
+      <span class="brand-name">Opening Trainer</span>
+      <span class="badge">beta</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a class="nav-link" href="./">Openings</a>
+      <a class="nav-link active" href="board.html" aria-current="page">Explore</a>
+      <span class="nav-link soon" title="Coming soon">Repertoire <small>soon</small></span>
+      <span class="nav-link soon" title="Coming soon">Drill <small>soon</small></span>
+      <span class="nav-link soon" title="Coming soon">Endgames <small>soon</small></span>
+    </nav>
+    <div class="rating-menu">
+      <button class="rating-pill" id="rating-pill" aria-haspopup="dialog" aria-expanded="false" aria-controls="rating-pop">
+        <span class="rp-label">Rating</span>
+        <span class="rp-value" id="rating-value">1200–1800</span>
+        <span class="rp-caret" aria-hidden="true">▾</span>
+      </button>
+      <div class="rating-pop" id="rating-pop" role="dialog" aria-label="Your rating" hidden>
+        <p class="pop-welcome" id="pop-welcome" hidden>Welcome! Pick your rating so the moves match players at your level. You can change it any time up here.</p>
+        <div class="pop-head">
+          <strong>Your rating</strong>
+          <span class="hint">Lichess ratings</span>
+        </div>
+        <div class="bands" id="bands" role="group" aria-label="Rating bands"></div>
+        <p class="hint small" id="band-hint"></p>
+        <p class="hint small pop-note">Play on Chess.com? Its ratings run lower: Lichess 1500 is roughly Chess.com 1100–1300.<br>Games: blitz, rapid and classical (no bullet).</p>
+        <button class="pop-done" id="pop-done">Done</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+
+  <div class="layout">
+    <section class="board-col">
+      <div class="card board-card">
+        <div class="opening-title">
+          <span class="eco" id="eco">—</span>
+          <h2 id="opening-name">Starting position</h2>
+        </div>
+        <div class="board-row">
+          <div class="evalbar" id="evalbar" hidden aria-label="Engine evaluation">
+            <div class="eb-fill" id="eb-fill"></div>
+            <span class="eb-label" id="eb-label">0.0</span>
+          </div>
+          <div class="board-wrap"><div id="board" class="cg-wrap-host"></div></div>
+        </div>
+        <div class="controls" role="toolbar" aria-label="Move navigation">
+          <button class="ctl" id="btn-start" title="Start (Home)" aria-label="Go to start">⏮</button>
+          <button class="ctl" id="btn-back" title="Back (←)" aria-label="Back one move">◀</button>
+          <button class="ctl" id="btn-fwd" title="Forward (→)" aria-label="Forward one move">▶</button>
+          <button class="ctl" id="btn-end" title="End (End)" aria-label="Go to last move">⏭</button>
+          <span class="spacer"></span>
+          <button class="ctl wide toggle" id="btn-eval" title="Engine evaluation bar (E)" aria-pressed="false">Eval</button>
+          <button class="ctl wide" id="btn-flip" title="Flip board (F)">⇅ Flip</button>
+        </div>
+        <p class="engine-line" id="engine-line" hidden></p>
+        <div class="caption" id="caption" hidden>
+          <p class="cap-note" id="cap-note"></p>
+          <div class="cap-actions">
+            <button class="trap-chip" id="trap-chip" aria-expanded="false" hidden></button>
+            <button class="about-btn" id="about-btn">About this opening ›</button>
+          </div>
+          <p class="cap-trap" id="cap-trap" hidden></p>
+        </div>
+        <ol class="history" id="history" aria-label="Moves played"></ol>
+      </div>
+    </section>
+
+    <section class="panel-col">
+      <div class="search panel-search">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input id="search" type="search" placeholder="Jump to an opening, e.g. Najdorf, Fried Liver" autocomplete="off"
+               role="combobox" aria-expanded="false" aria-controls="search-results" aria-label="Find an opening">
+        <ul class="search-results" id="search-results" role="listbox" hidden></ul>
+      </div>
+      <div class="card moves-card">
+        <div class="card-head">
+          <h3>Moves played here</h3>
+          <span class="hint" id="moves-sub"></span>
+        </div>
+        <div class="position-summary" id="summary"></div>
+        <div class="notice" id="notice" hidden></div>
+        <div class="moves-head" aria-hidden="true">
+          <span>Move</span><span>Played</span><span>Results <em class="k-w">White</em> · <em class="k-d">Draw</em> · <em class="k-b">Black</em></span><span class="num">Games</span>
+        </div>
+        <ul class="moves" id="moves"></ul>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="about" role="dialog" aria-labelledby="about-title" hidden>
+  <div class="drawer-head">
+    <div><h3 id="about-title">About</h3><span class="hint" id="about-side"></span></div>
+    <button class="drawer-close" id="about-close" aria-label="Close">✕</button>
+  </div>
+  <div class="drawer-body" id="about-body"></div>
+</aside>
+
+<footer class="site-footer">
+  <p id="data-credit">Game data: <a href="https://database.lichess.org/" rel="noopener">Lichess open database</a> (CC0).</p>
+  <p>Board: <a href="https://github.com/lichess-org/chessground" rel="noopener">chessground</a> · Rules: <a href="https://github.com/jhlywa/chess.js" rel="noopener">chess.js</a> · <a href="https://github.com/englovehate1/chess-trainer" rel="noopener">Source code</a> (GPL-3.0)</p>
+</footer>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -2,32 +2,62 @@
   "id": "kings-gambit",
   "name": "King's Gambit",
   "side": "white",
-  "roots": ["e4 e5 f4"],
+  "tagline": "Give up the f-pawn for the centre and open lines. Sharp and risky.",
+  "roots": [
+    "e4 e5 f4"
+  ],
   "concept": "White offers the f-pawn to pull Black's e-pawn away, open the f-file and build a big centre with d4. It's one of the sharpest openings: both kings can come under fire. Black can accept with 2...exf4 or decline with 2...Bc5 or 2...d5 (the Falkbeer).",
   "plans": {
     "white": [
       "After ...exf4, play Nf3 (stopping ...Qh4+), then d4 and Bc4, and win the f4 pawn back or attack along the f-file.",
-      "Castle quickly and target f7.",
-      "Accept some risk to your own king. Initiative matters more than material."
+      "Castle quickly and target f7."
     ],
     "black": [
       "Either keep the extra pawn with ...g5 or give it back with ...d5 for easy development.",
-      "Use the e1–h4 diagonal: ...Qh4+ ideas are always in the air when White's king is exposed.",
-      "When declining, ...Bc5 stops White castling short."
+      "Use the e1–h4 diagonal: ...Qh4+ ideas are always in the air when White's king is exposed."
     ]
   },
   "notes": [
-    {"line": "e4 e5 f4", "text": "The King's Gambit: White gives a pawn for the centre and open lines towards f7."},
-    {"line": "e4 e5 f4 exf4", "text": "Accepted. Nf3 is the main move; it stops ...Qh4+ and prepares d4. Bc4 (the Bishop's Gambit) is the other main option."},
-    {"line": "e4 e5 f4 exf4 Nf3 g5", "text": "Black keeps the pawn. White hits back with h4 (after ...g4, Ne5 is the Kieseritzky) or Bc4 for an all-out attack."},
-    {"line": "e4 e5 f4 exf4 Nf3 d5", "text": "The Modern Defence: Black returns the pawn with exd5 Nf6 and develops comfortably. A reliable answer."},
-    {"line": "e4 e5 f4 exf4 Bc4", "text": "Bishop's Gambit: allows ...Qh4+, but after Kf1 White's king is safer than it looks, and the bishop is already on its best diagonal."},
-    {"line": "e4 e5 f4 Bc5", "text": "Declined: the bishop stops White castling kingside. Play Nf3, then c3 and d4. Don't take on e5!"},
-    {"line": "e4 e5 f4 d5", "text": "Falkbeer Countergambit: Black counter-attacks in the centre. exd5 is the usual answer."}
+    {
+      "line": "e4 e5 f4",
+      "text": "The King's Gambit: White gives a pawn for the centre and open lines towards f7."
+    },
+    {
+      "line": "e4 e5 f4 exf4",
+      "text": "Accepted. Nf3 is the main move; it stops ...Qh4+ and prepares d4. Bc4 (the Bishop's Gambit) is the other main option."
+    },
+    {
+      "line": "e4 e5 f4 exf4 Nf3 g5",
+      "text": "Black keeps the pawn. White hits back with h4 (after ...g4, Ne5 is the Kieseritzky) or Bc4 for an all-out attack."
+    },
+    {
+      "line": "e4 e5 f4 exf4 Nf3 d5",
+      "text": "The Modern Defence: Black returns the pawn with exd5 Nf6 and develops comfortably. A reliable answer."
+    },
+    {
+      "line": "e4 e5 f4 exf4 Bc4",
+      "text": "Bishop's Gambit: allows ...Qh4+, but after Kf1 White's king is safer than it looks, and the bishop is already on its best diagonal."
+    },
+    {
+      "line": "e4 e5 f4 Bc5",
+      "text": "Declined: the bishop stops White castling kingside. Play Nf3, then c3 and d4. Don't take on e5!"
+    },
+    {
+      "line": "e4 e5 f4 d5",
+      "text": "Falkbeer Countergambit: Black counter-attacks in the centre. exd5 is the usual answer."
+    }
   ],
   "traps": [
-    {"name": "Defending with ...f6", "line": "e4 e5 f4 f6 fxe5 fxe5 Qh5+ g6 Qxe5+", "text": "Supporting e5 with ...f6 opens the king: Qh5+ and Qxe5+ win a pawn and leave Black's king exposed. Black scores only about 12% below 1600 here."},
-    {"name": "Don't grab e5 against ...Bc5", "line": "e4 e5 f4 Bc5 fxe5 Qh4+ g3 Qxe4+", "text": "In the Declined line, fxe5 lets ...Qh4+ in. After g3, ...Qxe4+ forks king and rook."}
+    {
+      "name": "Defending with ...f6",
+      "line": "e4 e5 f4 f6 fxe5 fxe5 Qh5+ g6 Qxe5+",
+      "text": "Supporting e5 with ...f6 opens the king: Qh5+ and Qxe5+ win a pawn and leave Black's king exposed. Black scores only about 12% below 1600 here."
+    },
+    {
+      "name": "Don't grab e5 against ...Bc5",
+      "line": "e4 e5 f4 Bc5 fxe5 Qh4+ g3 Qxe4+",
+      "text": "In the Declined line, fxe5 lets ...Qh4+ in. After g3, ...Qxe4+ forks king and rook."
+    }
   ],
   "aim": "White wants d4, Bc4, a castled king and pressure down the f-file against f7, often regaining the f4 pawn with a strong centre. Black wants to keep the extra pawn safely, or give it back to reach a healthy position with White's king weakened."
 }

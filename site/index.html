@@ -3,12 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Explore openings · Opening Trainer</title>
+<title>Openings · Opening Trainer</title>
 <meta name="description" content="Learn chess openings by rating: real move frequencies and results from millions of Lichess games.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%23b4532a'/><text x='50' y='70' font-size='60' text-anchor='middle' fill='%23fffaf2'>♞</text></svg>">
-<link rel="stylesheet" href="vendor/chessground/chessground.base.css">
-<link rel="stylesheet" href="vendor/chessground/chessground.cburnett.css">
-<link rel="stylesheet" href="css/board.css">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
@@ -20,7 +17,8 @@
       <span class="badge">beta</span>
     </a>
     <nav class="nav" aria-label="Main">
-      <a class="nav-link active" href="./" aria-current="page">Explore</a>
+      <a class="nav-link active" href="./" aria-current="page">Openings</a>
+      <a class="nav-link" href="board.html">Explore</a>
       <span class="nav-link soon" title="Coming soon">Repertoire <small>soon</small></span>
       <span class="nav-link soon" title="Coming soon">Drill <small>soon</small></span>
       <span class="nav-link soon" title="Coming soon">Endgames <small>soon</small></span>
@@ -46,78 +44,33 @@
   </div>
 </header>
 
-<main class="page">
-  <section class="intro">
-    <div class="intro-text">
-      <h1>Explore openings</h1>
-      <p id="intro-sub">What real players at your rating actually play, and how it turns out.</p>
+<main class="page home">
+  <section class="hero">
+    <h1>Find an opening</h1>
+    <p id="intro-sub">Pick an opening to learn it, or explore freely from the start.</p>
+    <div class="search hero-search">
+      <span class="search-icon" aria-hidden="true">⌕</span>
+      <input id="search" type="search" placeholder="Search any opening, e.g. Najdorf, London, Fried Liver" autocomplete="off"
+             role="combobox" aria-expanded="false" aria-controls="search-results" aria-label="Find an opening">
+      <ul class="search-results" id="search-results" role="listbox" hidden></ul>
     </div>
-    <div class="finder">
-      <div class="search">
-        <span class="search-icon" aria-hidden="true">⌕</span>
-        <input id="search" type="search" placeholder="Find an opening, e.g. Najdorf, London, Fried Liver" autocomplete="off"
-               role="combobox" aria-expanded="false" aria-controls="search-results" aria-label="Find an opening">
-        <ul class="search-results" id="search-results" role="listbox" hidden></ul>
-      </div>
-      <div class="quick" id="quick" aria-label="Popular openings"></div>
-    </div>
+    <a class="explore-link" href="board.html">Or explore from the starting position →</a>
   </section>
 
-  <div class="layout">
-    <section class="board-col">
-      <div class="card board-card">
-        <div class="opening-title">
-          <span class="eco" id="eco">—</span>
-          <h2 id="opening-name">Starting position</h2>
-        </div>
-        <div class="board-row">
-          <div class="evalbar" id="evalbar" hidden aria-label="Engine evaluation">
-            <div class="eb-fill" id="eb-fill"></div>
-            <span class="eb-label" id="eb-label">0.0</span>
-          </div>
-          <div class="board-wrap"><div id="board" class="cg-wrap-host"></div></div>
-        </div>
-        <div class="controls" role="toolbar" aria-label="Move navigation">
-          <button class="ctl" id="btn-start" title="Start (Home)" aria-label="Go to start">⏮</button>
-          <button class="ctl" id="btn-back" title="Back (←)" aria-label="Back one move">◀</button>
-          <button class="ctl" id="btn-fwd" title="Forward (→)" aria-label="Forward one move">▶</button>
-          <button class="ctl" id="btn-end" title="End (End)" aria-label="Go to last move">⏭</button>
-          <span class="spacer"></span>
-          <button class="ctl wide toggle" id="btn-eval" title="Engine evaluation bar (E)" aria-pressed="false">Eval</button>
-          <button class="ctl wide" id="btn-flip" title="Flip board (F)">⇅ Flip</button>
-        </div>
-        <p class="engine-line" id="engine-line" hidden></p>
-        <ol class="history" id="history" aria-label="Moves played"></ol>
-      </div>
-    </section>
+  <section class="curated">
+    <div class="section-head">
+      <h2>Openings with notes</h2>
+      <span class="hint" id="cards-hint"></span>
+    </div>
+    <p class="section-sub">Each comes with the idea behind it, the plans for both sides, short notes on the key moves and the traps to watch for.</p>
+    <div id="groups"></div>
+  </section>
 
-    <section class="panel-col">
-      <div class="card guide-card" id="guide" hidden>
-        <div class="card-head">
-          <h3 id="g-title">Notes</h3>
-          <span class="hint" id="g-side"></span>
-        </div>
-        <div class="g-note" id="g-note"></div>
-        <div class="g-trap" id="g-trap" hidden></div>
-        <details class="g-about" id="g-about">
-          <summary id="g-about-sum">About this opening</summary>
-          <div id="g-about-body"></div>
-        </details>
-      </div>
-      <div class="card moves-card">
-        <div class="card-head">
-          <h3>Moves played here</h3>
-          <span class="hint" id="moves-sub"></span>
-        </div>
-        <div class="position-summary" id="summary"></div>
-        <div class="notice" id="notice" hidden></div>
-        <div class="moves-head" aria-hidden="true">
-          <span>Move</span><span>Played</span><span>Results <em class="k-w">White</em> · <em class="k-d">Draw</em> · <em class="k-b">Black</em></span><span class="num">Games</span>
-        </div>
-        <ul class="moves" id="moves"></ul>
-      </div>
-    </section>
-  </div>
+  <section class="all-openings">
+    <div class="section-head"><h2>All openings</h2></div>
+    <p class="section-sub" id="all-count"></p>
+    <div class="families" id="families"></div>
+  </section>
 </main>
 
 <footer class="site-footer">
@@ -125,6 +78,6 @@
   <p>Board: <a href="https://github.com/lichess-org/chessground" rel="noopener">chessground</a> · Rules: <a href="https://github.com/jhlywa/chess.js" rel="noopener">chess.js</a> · <a href="https://github.com/englovehate1/chess-trainer" rel="noopener">Source code</a> (GPL-3.0)</p>
 </footer>
 
-<script type="module" src="js/app.js"></script>
+<script type="module" src="js/home.js"></script>
 </body>
 </html>

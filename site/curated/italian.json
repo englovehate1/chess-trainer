@@ -2,39 +2,90 @@
   "id": "italian",
   "name": "Italian Game",
   "side": "white",
-  "roots": ["e4 e5 Nf3 Nc6 Bc4"],
+  "tagline": "Bishop to c4, aiming at f7. Quick development and a fight for the centre.",
+  "roots": [
+    "e4 e5 Nf3 Nc6 Bc4"
+  ],
   "concept": "White puts the bishop on c4, aiming at f7, the one square in Black's camp defended only by the king. White castles quickly and then fights for the centre, either with c3 and d4 for an open game or with d3 for a slow, manoeuvring one. Black's two main answers are 3...Bc5 (the Giuoco Piano), copying White's development, and 3...Nf6 (the Two Knights), counter-attacking e4.",
   "plans": {
     "white": [
       "Castle, then build the centre with c3 and d4. If Black can't challenge it, White gets more space and an easier game.",
-      "In the slow d3 lines: Re1, Bb3, then the knight tour Nbd2–f1–g3, preparing d4 or a kingside push.",
-      "Keep an eye on f7: Ng5 and Qb3 ideas punish careless moves."
+      "In the slow d3 lines: Re1, Bb3, then the knight tour Nbd2–f1–g3, preparing d4 or a kingside push."
     ],
     "black": [
       "Develop quickly and castle. Most early disasters in the Italian come from Black's king staying in the centre.",
-      "Strike back with ...d5 when it's safe, or play ...d6, ...a6 and ...Ba7 to keep the bishop.",
-      "Neutralise the c4 bishop with ...Be6 or ...Na5."
+      "Strike back with ...d5 when it's safe, or play ...d6, ...a6 and ...Ba7 to keep the bishop."
     ]
   },
   "notes": [
-    {"line": "e4 e5 Nf3 Nc6 Bc4", "text": "The Italian. The bishop eyes f7. White's plan is to castle and then decide between an open centre (c3 + d4) and a quiet build-up (d3)."},
-    {"line": "e4 e5 Nf3 Nc6 Bc4 Bc5", "text": "Giuoco Piano: Black mirrors White, and the bishop now eyes f2. White's main choices are c3 (preparing d4) and the slower d3."},
-    {"line": "e4 e5 Nf3 Nc6 Bc4 Bc5 c3", "text": "Prepares d4 to build a big centre. It also opens d1–b3 for the queen to join the pressure on f7."},
-    {"line": "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+", "text": "Black checks to break up the centre. Bd2 is the safe answer; Nc3 is the sharp gambit (the Møller Attack after ...Nxe4 O-O)."},
-    {"line": "e4 e5 Nf3 Nc6 Bc4 Bc5 d3", "text": "Giuoco Pianissimo, the 'very quiet game'. White keeps e4 solid and builds slowly with c3, O-O, Re1 and Bb3. Plans matter more than memorised moves here."},
-    {"line": "e4 e5 Nf3 Nc6 Bc4 Bc5 b4", "text": "The Evans Gambit: White gives a pawn to gain time with c3 and d4. Dangerous at club level if Black doesn't know it."},
-    {"line": "e4 e5 Nf3 Nc6 Bc4 Nf6", "text": "Two Knights Defence: Black attacks e4 instead of guarding f7. White's sharpest reply is Ng5 (hitting f7 twice); d3 is the calm modern main line."},
-    {"line": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5", "text": "Knight and bishop both hit f7. Black's correct answer is ...d5, blocking the bishop. ...Bc5 (the Traxler) is a wild counter-attack."},
-    {"line": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5", "text": "Now ...Na5 is best: Black gives a pawn but chases the bishop and gets fast development. The natural ...Nxd5 allows the Fried Liver (Nxf7) or the stronger d4."},
-    {"line": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5", "text": "Main line: Bb5+ c6 dxc6 bxc6 gives Black active pieces and open lines for the pawn. White must play precisely."},
-    {"line": "e4 e5 Nf3 Nc6 Bc4 Nf6 d3", "text": "The modern main line. White protects e4 and keeps things closed; the play is similar to the Giuoco Pianissimo."},
-    {"line": "e4 e5 Nf3 Nc6 Bc4 h6", "text": "Stops Ng5 but spends a move on the edge. White gets an easy game by developing and playing for d4, e.g. c3 and d4, or Nc3 and d4."},
-    {"line": "e4 e5 Nf3 Nc6 Bc4 Nd4", "text": "The Blackburne Shilling trap. Don't take on e5! Nxe5? Qg5 hits the knight and g2. Nxd4 exd4 followed by O-O or c3 leaves White comfortably better."},
-    {"line": "e4 e5 Nf3 Nc6 Bc4 Be7", "text": "Hungarian Defence: solid and avoids the sharp lines, but passive. White takes space with d4."}
+    {
+      "line": "e4 e5 Nf3 Nc6 Bc4",
+      "text": "The Italian. The bishop eyes f7. White's plan is to castle and then decide between an open centre (c3 + d4) and a quiet build-up (d3)."
+    },
+    {
+      "line": "e4 e5 Nf3 Nc6 Bc4 Bc5",
+      "text": "Giuoco Piano: Black mirrors White, and the bishop now eyes f2. White's main choices are c3 (preparing d4) and the slower d3."
+    },
+    {
+      "line": "e4 e5 Nf3 Nc6 Bc4 Bc5 c3",
+      "text": "Prepares d4 to build a big centre. It also opens d1–b3 for the queen to join the pressure on f7."
+    },
+    {
+      "line": "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+",
+      "text": "Black checks to break up the centre. Bd2 is the safe answer; Nc3 is the sharp gambit (the Møller Attack after ...Nxe4 O-O)."
+    },
+    {
+      "line": "e4 e5 Nf3 Nc6 Bc4 Bc5 d3",
+      "text": "Giuoco Pianissimo, the 'very quiet game'. White keeps e4 solid and builds slowly with c3, O-O, Re1 and Bb3. Plans matter more than memorised moves here."
+    },
+    {
+      "line": "e4 e5 Nf3 Nc6 Bc4 Bc5 b4",
+      "text": "The Evans Gambit: White gives a pawn to gain time with c3 and d4. Dangerous at club level if Black doesn't know it."
+    },
+    {
+      "line": "e4 e5 Nf3 Nc6 Bc4 Nf6",
+      "text": "Two Knights Defence: Black attacks e4 instead of guarding f7. White's sharpest reply is Ng5 (hitting f7 twice); d3 is the calm modern main line."
+    },
+    {
+      "line": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5",
+      "text": "Knight and bishop both hit f7. Black's correct answer is ...d5, blocking the bishop. ...Bc5 (the Traxler) is a wild counter-attack."
+    },
+    {
+      "line": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5",
+      "text": "Now ...Na5 is best: Black gives a pawn but chases the bishop and gets fast development. The natural ...Nxd5 allows the Fried Liver (Nxf7) or the stronger d4."
+    },
+    {
+      "line": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5",
+      "text": "Main line: Bb5+ c6 dxc6 bxc6 gives Black active pieces and open lines for the pawn. White must play precisely."
+    },
+    {
+      "line": "e4 e5 Nf3 Nc6 Bc4 Nf6 d3",
+      "text": "The modern main line. White protects e4 and keeps things closed; the play is similar to the Giuoco Pianissimo."
+    },
+    {
+      "line": "e4 e5 Nf3 Nc6 Bc4 h6",
+      "text": "Stops Ng5 but spends a move on the edge. White gets an easy game by developing and playing for d4, e.g. c3 and d4, or Nc3 and d4."
+    },
+    {
+      "line": "e4 e5 Nf3 Nc6 Bc4 Nd4",
+      "text": "The Blackburne Shilling trap. Don't take on e5! Nxe5? Qg5 hits the knight and g2. Nxd4 exd4 followed by O-O or c3 leaves White comfortably better."
+    },
+    {
+      "line": "e4 e5 Nf3 Nc6 Bc4 Be7",
+      "text": "Hungarian Defence: solid and avoids the sharp lines, but passive. White takes space with d4."
+    }
   ],
   "traps": [
-    {"name": "Fried Liver Attack", "line": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7 Kxf7 Qf3+ Ke6 Nc3", "text": "After 5...Nxd5?, White sacrifices the knight on f7 and drags the king to e6. Defending is very hard at the board. Black avoids it with 5...Na5."},
-    {"name": "Blackburne Shilling trap", "line": "e4 e5 Nf3 Nc6 Bc4 Nd4 Nxe5 Qg5 Nxf7 Qxg2 Rf1 Qxe4+ Be2 Nf3#", "text": "Taking the e5 pawn looks free, but ...Qg5 attacks the knight and g2, and greedy play ends in a smothered mate. Answer ...Nd4 with Nxd4 instead."}
+    {
+      "name": "Fried Liver Attack",
+      "line": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7 Kxf7 Qf3+ Ke6 Nc3",
+      "text": "After 5...Nxd5?, White sacrifices the knight on f7 and drags the king to e6. Defending is very hard at the board. Black avoids it with 5...Na5."
+    },
+    {
+      "name": "Blackburne Shilling trap",
+      "line": "e4 e5 Nf3 Nc6 Bc4 Nd4 Nxe5 Qg5 Nxf7 Qxg2 Rf1 Qxe4+ Be2 Nf3#",
+      "text": "Taking the e5 pawn looks free, but ...Qg5 attacks the knight and g2, and greedy play ends in a smothered mate. Answer ...Nd4 with Nxd4 instead."
+    }
   ],
   "aim": "White wants d4 (prepared by c3) or, in the slow lines, a kingside build-up with Ng3 and sometimes f4 or Nh4. Black wants ...d5 or a solid ...d6 setup, keeping the c5 bishop with ...a6/...Ba7, plus queenside play with ...b5. If White gets pawns on e4 and d4 that Black can't challenge, White is better."
 }

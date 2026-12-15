@@ -2,6 +2,7 @@
   "id": "london",
   "name": "London System",
   "side": "white",
+  "tagline": "The same solid setup against almost anything, with little theory.",
   "roots": [
     "d4 d5 Bf4",
     "d4 Nf6 Bf4",
@@ -14,13 +15,11 @@
   "plans": {
     "white": [
       "Finish the setup, then jump Ne5 and support it with f4 or Qf3/Qh5 ideas for a kingside attack.",
-      "Keep the Bf4: if Black offers ...Bd6, retreat to g3 or allow the swap on your own terms.",
       "Break with e4 (or c4) once the pieces are ready."
     ],
     "black": [
       "Hit the centre early with ...c5, and pressure b2 with ...Qb6. The most testing approach.",
-      "Challenge the Bf4 with ...Bd6 or ...Nh5.",
-      "Play ...e5 (supported by ...Nc6 and ...Bd6) to free the game."
+      "Challenge the Bf4 with ...Bd6 or ...Nh5."
     ]
   },
   "notes": [

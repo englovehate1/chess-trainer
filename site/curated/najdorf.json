@@ -2,36 +2,80 @@
   "id": "najdorf",
   "name": "Sicilian Najdorf",
   "side": "black",
-  "roots": ["e4 c5", "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6"],
+  "tagline": "The Sicilian's most famous system: unbalanced play and counter-attack. Includes the anti-Sicilians.",
+  "start": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6",
+  "roots": [
+    "e4 c5",
+    "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6"
+  ],
   "concept": "The Sicilian (1...c5) fights for d4 from the side instead of copying White with ...e5, creating an unbalanced game. The Najdorf (5...a6) is its most famous system. ...a6 controls b5 (no Nb5 or Bb5+) and prepares ...e5 or ...e6 and ...b5. Black accepts a slightly passive position for rich counterplay on the c-file and the queenside. It's very theoretical at the top, but at club level the ideas matter more than the moves.",
   "plans": {
     "white": [
       "Use the lead in development: Be3, f3, Qd2, g4 and long castling (the English Attack), or Bg5 and f4 for sharp play.",
-      "Control d5: a knight or bishop landing there is often decisive.",
-      "Attack the kingside quickly. In opposite-side castling races, speed beats material."
+      "Control d5: a knight or bishop landing there is often decisive."
     ],
     "black": [
       "Pick a setup: ...e5 (gaining space, giving up d5) or ...e6 (Scheveningen-style, solid).",
-      "Queenside counterplay: ...b5, ...Bb7, ...Nbd7–c5 or b6, and pressure down the c-file (...Rc8, ...Rxc3 sacrifices).",
-      "Keep the d5 square under control. If White gets a piece there for free, Black is usually worse."
+      "Queenside counterplay: ...b5, ...Bb7, ...Nbd7–c5 or b6, and pressure down the c-file (...Rc8, ...Rxc3 sacrifices)."
     ]
   },
   "notes": [
-    {"line": "e4 c5", "text": "The Sicilian: Black fights for d4 asymmetrically. White's main move is Nf3 and d4 (the Open Sicilian); the anti-Sicilians below avoid it."},
-    {"line": "e4 c5 c3", "text": "Alapin: White wants d4 with a pawn recapture. Simplest for Black: ...d5 (after exd5 Qxd5 the queen is safe because c3 has taken that square from White's knight) or ...Nf6, hitting e4."},
-    {"line": "e4 c5 d4 cxd4 c3", "text": "Smith-Morra Gambit: a pawn for development. Accept with ...dxc3 Nxc3 Nc6 Nf3 d6 Bc4 e6 and develop carefully, or decline with ...Nf6 or ...d3."},
-    {"line": "e4 c5 Nf3 d6 Bb5+", "text": "Moscow Variation: ...Bd7 is the calm answer. White aims for a quiet game with c3 and d4."},
-    {"line": "e4 c5 Nc3", "text": "Closed Sicilian or Grand Prix (with f4): White plays for a kingside attack. Black develops with ...Nc6, ...g6 and ...Bg7, or hits back with ...d5."},
-    {"line": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6", "text": "The Najdorf. ...a6 stops Nb5 and Bb5 and prepares ...e5 or ...e6 with ...b5. White's main choices: Be3, Bg5, Be2, Bc4, h3, f3."},
-    {"line": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3", "text": "English Attack: f3, Qd2, g4 and O-O-O. Opposite-side castling and a pawn race. Black answers with ...e5 or ...e6 and fast ...b5–b4."},
-    {"line": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Bg5", "text": "The old main line: ...e6 f4 and either ...Be7 or the Poisoned Pawn ...Qb6. Extremely sharp; ...Nbd7 and ...Qc7 are calmer."},
-    {"line": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be2", "text": "Classical (Opočenský): ...e5 Nb3 Be7 O-O O-O. A more positional fight over d5."},
-    {"line": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Bc4", "text": "Fischer–Sozin: the bishop aims at e6 and f7. ...e6 Bb3 b5 is standard; watch for sacrifices on e6 and d5."},
-    {"line": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 h3", "text": "Adams Attack: prepares g4. ...e5 (then Nde2 or Nf3) or ...e6 and ...Be7 are both fine."}
+    {
+      "line": "e4 c5",
+      "text": "The Sicilian: Black fights for d4 asymmetrically. White's main move is Nf3 and d4 (the Open Sicilian); the anti-Sicilians below avoid it."
+    },
+    {
+      "line": "e4 c5 c3",
+      "text": "Alapin: White wants d4 with a pawn recapture. ...d5 or ...Nf6 (hitting e4) are the simplest answers."
+    },
+    {
+      "line": "e4 c5 d4 cxd4 c3",
+      "text": "Smith-Morra Gambit: a pawn for development. Accept with ...dxc3 Nxc3 Nc6 Nf3 d6 Bc4 e6 and develop carefully, or decline with ...Nf6 or ...d3."
+    },
+    {
+      "line": "e4 c5 Nf3 d6 Bb5+",
+      "text": "Moscow Variation: ...Bd7 is the calm answer. White aims for a quiet game with c3 and d4."
+    },
+    {
+      "line": "e4 c5 Nc3",
+      "text": "Closed Sicilian or Grand Prix (with f4): White plays for a kingside attack. Black develops with ...Nc6, ...g6 and ...Bg7, or hits back with ...d5."
+    },
+    {
+      "line": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6",
+      "text": "The Najdorf. ...a6 stops Nb5 and Bb5 and prepares ...e5 or ...e6 with ...b5. White's main choices: Be3, Bg5, Be2, Bc4, h3, f3."
+    },
+    {
+      "line": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3",
+      "text": "English Attack: f3, Qd2, g4 and O-O-O. Opposite-side castling and a pawn race. Black answers with ...e5 or ...e6 and fast ...b5–b4."
+    },
+    {
+      "line": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Bg5",
+      "text": "The old main line: ...e6 f4 and either ...Be7 or the Poisoned Pawn ...Qb6. Extremely sharp; ...Nbd7 and ...Qc7 are calmer."
+    },
+    {
+      "line": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be2",
+      "text": "Classical (Opočenský): ...e5 Nb3 Be7 O-O O-O. A more positional fight over d5."
+    },
+    {
+      "line": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Bc4",
+      "text": "Fischer–Sozin: the bishop aims at e6 and f7. ...e6 Bb3 b5 is standard; watch for sacrifices on e6 and d5."
+    },
+    {
+      "line": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 h3",
+      "text": "Adams Attack: prepares g4. ...e5 (then Nde2 or Nf3) or ...e6 and ...Be7 are both fine."
+    }
   ],
   "traps": [
-    {"name": "Early Qxd4 and the Bb4 pin", "line": "e4 c5 Nf3 e6 d4 cxd4 Qxd4 Nc6 Qc3 Bb4", "text": "If White recaptures on d4 with the queen and retreats it to c3, ...Bb4 pins and wins the queen. White scores about 20% below 1600 after Qc3. Against an early Qxd4, ...Nc6 with tempo is the right idea."},
-    {"name": "Wayward queen", "line": "e4 c5 Bc4 e5 Qh5 g6 Qxe5+", "text": "Against early Bc4 and Qh5, ...g6?? drops the e5 pawn with check and the h8 rook behind it. Defend with ...Qe7 or ...Qe8 first."}
+    {
+      "name": "Early Qxd4 and the Bb4 pin",
+      "line": "e4 c5 Nf3 e6 d4 cxd4 Qxd4 Nc6 Qc3 Bb4",
+      "text": "If White recaptures on d4 with the queen and retreats it to c3, ...Bb4 pins and wins the queen. White scores about 20% below 1600 after Qc3. Against an early Qxd4, ...Nc6 with tempo is the right idea."
+    },
+    {
+      "name": "Wayward queen",
+      "line": "e4 c5 Bc4 e5 Qh5 g6 Qxe5+",
+      "text": "Against early Bc4 and Qh5, ...g6?? drops the e5 pawn with check and the h8 rook behind it. Defend with ...Qe7 or ...Qe8 first."
+    }
   ],
   "aim": "Black's typical goals: ...b5–b4 to hit the c3 knight, ...d5 when it can be played safely (often equalising at once), and pressure on e4 and the c-file. White's: a kingside pawn storm, control of d5, and piece sacrifices on e6, d5 or b5 when Black's king is still in the centre."
 }

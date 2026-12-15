@@ -1,63 +1,29 @@
+// The board page: play any line, see what players at your rating play next,
+// with notes whenever the line is inside one of the curated openings.
 import { Chessground } from '../vendor/chessground/chessground.min.js';
 import { Chess, SQUARES } from '../vendor/chess.js/chess.js';
 import * as data from './data.js';
 import * as engine from './engine.js';
 import * as curated from './curated.js';
+import { $, pct, esc, fmtCount, moveText, resultsBar, bandLabel, rating, mountRating, mountSearch, footerCredit } from './common.js';
 
-const MIN_GAMES = 30;          // below this in the chosen range, widen the range
-const STORE = 'ot.range';
-const $ = id => document.getElementById(id);
-let firstVisit = false; // set by loadRange() when no rating has been saved yet
+const MIN_GAMES = 30; // below this in the chosen range, widen the range
 
 const state = {
   line: [],        // SAN moves of the current line (may run past the cursor)
   cursor: 0,       // number of moves played on the board
-  range: loadRange(),
-  pick: null,      // first band tapped when making a range
   orientation: 'white',
   hover: null,
   token: 0,
   evalOn: localStorage.getItem('ot.eval') === '1',
+  trapOpen: false, // trap chip expanded
 };
 
-function loadRange() {
-  try {
-    const r = JSON.parse(localStorage.getItem(STORE));
-    if (Array.isArray(r) && r.length === 2) return r;
-  } catch { }
-  firstVisit = true;
-  return [2, 4]; // 1200-1800 until the user picks
-}
-
-// ---------- helpers ----------
 const epdOf = g => g.fen().split(' ').slice(0, 4).join(' ');
-const pct = (x, n) => (n ? (100 * x) / n : 0);
-function fmtCount(n) {
-  if (n < 1000) return String(n);
-  if (n < 1e6) return (n / 1e3).toFixed(n < 1e4 ? 1 : 0).replace(/\.0$/, '') + 'k';
-  return (n / 1e6).toFixed(n < 1e7 ? 2 : 1).replace(/\.?0+$/, '') + 'M';
-}
-const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-
 function gameAt(ply) {
   const g = new Chess();
   for (let i = 0; i < ply; i++) g.move(state.line[i]);
   return g;
-}
-function bandLabel(lo, hi) {
-  const b = data.getMeta().bands;
-  if (lo === hi) return b[lo];
-  const from = b[lo].startsWith('<') ? '<' + b[lo].slice(1) : b[lo].split('-')[0];
-  const to = b[hi].endsWith('+') ? b[hi] : b[hi].split('-')[1];
-  return lo === 0 ? `up to ${to}` : `${from}–${to}`;
-}
-
-function resultsBar(t, big = false) {
-  const w = pct(t.w, t.n), d = pct(t.d, t.n), b = pct(t.b, t.n);
-  const lab = (v, min) => (v >= min ? Math.round(v) + '%' : '');
-  const title = `White wins ${Math.round(w)}% · Draws ${Math.round(d)}% · Black wins ${Math.round(b)}%`;
-  return `<div class="res${big ? ' big' : ''}" title="${title}" aria-label="${title}">
-    <span class="w" style="width:${w}%">${lab(w, 11)}</span><span class="d" style="width:${d}%">${lab(d, big ? 12 : 16)}</span><span class="b" style="width:${b}%">${lab(b, 11)}</span></div>`;
 }
 
 // ---------- board ----------
@@ -91,7 +57,6 @@ function onBoardMove(from, to) {
   try { mv = g.move({ from, to, promotion: 'q' }); } catch { }
   if (mv) play(mv.san); else render();
 }
-
 function play(san) {
   if (state.line[state.cursor] !== san) state.line = state.line.slice(0, state.cursor).concat(san);
   state.cursor++;
@@ -100,6 +65,12 @@ function play(san) {
 function go(ply) {
   state.cursor = Math.max(0, Math.min(state.line.length, ply));
   render();
+}
+function loadLine(moves, cursor) {
+  state.line = moves ? moves.split(' ') : [];
+  state.cursor = cursor ?? state.line.length;
+  render();
+  if (innerWidth <= 900) window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 // ---------- rendering ----------
@@ -117,15 +88,13 @@ async function render() {
     movable: { color: turn, dests: dests(g) },
   });
   renderHistory();
-  renderBands();
   updateUrl();
   renderEval(g);
-  renderGuide();
+  renderCaption();
   $('btn-start').disabled = $('btn-back').disabled = state.cursor === 0;
   $('btn-fwd').disabled = $('btn-end').disabled = state.cursor >= state.line.length;
 
-  const epd = epdOf(g);
-  const counts = await data.node(epd);
+  const counts = await data.node(epdOf(g));
   await data.namesReady();
   if (token !== state.token) return;
   renderOpeningName();
@@ -160,73 +129,98 @@ function renderEval(g) {
   });
 }
 
-// ---------- curated notes ----------
-let guideFor = null; // id of the opening whose "About" section is rendered
+// ---------- curated notes: a caption under the board, details in a drawer ----------
+let shownOp = null;   // the curated opening the caption is about
+let trapHere = null;  // the trap flagged at this position
 function lineEpds() {
   const g = new Chess(), out = [epdOf(g)];
   for (let i = 0; i < state.cursor; i++) { g.move(state.line[i]); out.push(epdOf(g)); }
   return out;
 }
-function renderGuide() {
-  const card = $('guide');
+function renderCaption() {
+  const cap = $('caption');
   const epds = lineEpds(), here = epds[epds.length - 1];
   const op = curated.active(epds);
   const note = curated.noteFor(here, op);
-  if (!op && !note) { card.hidden = true; return; }
-  card.hidden = false;
-  const shown = op || note.opening;
-  $('g-title').textContent = shown.name;
-  $('g-side').textContent = shown.side === 'white' ? 'An opening for White' : 'A defence for Black';
-  $('g-note').innerHTML = note ? `<p>${esc(note.text)}</p>`
-    : '<p class="g-none">No note for this exact position. The opening guide below covers the plans.</p>';
+  shownOp = op || (note && note.opening) || null;
+  if (!shownOp) { cap.hidden = true; closeAbout(); return; }
+  cap.hidden = false;
+  $('cap-note').hidden = !note;
+  $('cap-note').textContent = note ? note.text : '';
 
-  // Flag a trap when the current position is on its line, past the opening's root
+  // Flag a trap when the position is on its line, past the opening's first moves
   // and within about four moves each of the end.
-  let trapHtml = '';
-  const rootPly = Math.max(0, ...[...shown.rootEpds.values()].filter(p => p < epds.length && shown.rootEpds.get(epds[p]) === p));
-  for (const t of shown.traps || []) {
+  const rootPly = Math.max(0, ...[...shownOp.rootEpds.values()].filter(p => p < epds.length && shownOp.rootEpds.get(epds[p]) === p));
+  const prev = trapHere;
+  trapHere = null;
+  for (const t of shownOp.traps) {
     const i = t.epds.lastIndexOf(here);
-    if (i < 0 || i < t.epds.length - 9 || i < rootPly + 2) continue;
-    const done = i === t.epds.length - 1;
-    trapHtml = `<strong>${done ? 'Trap' : 'Trap nearby'}: ${esc(t.name)}.</strong> ${esc(t.text)}` +
-      (done ? '' : ` <button class="g-btn" data-trap="${shown.traps.indexOf(t)}">Show it</button>`);
-    break;
+    if (i >= 0 && i >= t.epds.length - 9 && i >= rootPly + 2) { trapHere = { t, end: i === t.epds.length - 1 }; break; }
   }
-  $('g-trap').hidden = !trapHtml;
-  $('g-trap').innerHTML = trapHtml;
-
-  if (guideFor !== shown.id) {
-    guideFor = shown.id;
-    $('g-about-sum').textContent = `About the ${shown.name}: idea, plans and traps`;
-    const li = a => a.map(x => `<li>${esc(x)}</li>`).join('');
-    $('g-about-body').innerHTML = `
-      <h4>The idea</h4><p>${esc(shown.concept)}</p>
-      <div class="g-plans">
-        <div><h4>White's plans</h4><ul>${li(shown.plans.white)}</ul></div>
-        <div><h4>Black's plans</h4><ul>${li(shown.plans.black)}</ul></div>
-      </div>
-      <h4>What to aim for after the opening</h4><p>${esc(shown.aim)}</p>
-      ${shown.traps.length ? `<h4>Traps to know</h4>` + shown.traps.map((t, i) => `
-        <div class="g-trap-item"><strong>${esc(t.name)}</strong>
-          <span class="moves-text">${esc(moveText(t.line))}</span>
-          <p>${esc(t.text)}</p>
-          <button class="g-btn" data-trap="${i}">Show it on the board</button></div>`).join('') : ''}`;
+  if (!trapHere || !prev || prev.t !== trapHere.t) state.trapOpen = false;
+  $('trap-chip').hidden = !trapHere;
+  if (trapHere) {
+    $('trap-chip').innerHTML = `<span aria-hidden="true">⚠</span> ${trapHere.end ? 'Trap' : 'Trap nearby'}: ${esc(trapHere.t.name)}`;
+    $('trap-chip').setAttribute('aria-expanded', String(state.trapOpen));
   }
+  $('cap-trap').hidden = !(trapHere && state.trapOpen);
+  if (trapHere && state.trapOpen) {
+    $('cap-trap').innerHTML = `${esc(trapHere.t.text)}${trapHere.end ? '' : ` <button class="link-btn" id="trap-show">Show me the trap</button>`}`;
+  }
+  $('about-btn').textContent = `About the ${shownOp.name} ›`;
+  if (!$('about').hidden) renderAbout();
 }
-$('guide').addEventListener('click', e => {
-  const b = e.target.closest('[data-trap]');
-  if (!b) return;
-  const op = curated.all().find(o => o.id === guideFor);
-  const t = op && op.traps[+b.dataset.trap];
-  if (!t) return;
-  // Load the whole trap line, then sit at the point where it leaves normal play,
+
+function renderAbout() {
+  const op = shownOp;
+  if (!op) return;
+  $('about-title').textContent = op.name;
+  $('about-side').textContent = op.side === 'white' ? 'An opening for White' : 'A defence for Black';
+  const li = a => a.map(x => `<li>${esc(x)}</li>`).join('');
+  $('about-body').innerHTML = `
+    <h4>The idea</h4><p>${esc(op.concept)}</p>
+    <h4>White's plans</h4><ul>${li(op.plans.white)}</ul>
+    <h4>Black's plans</h4><ul>${li(op.plans.black)}</ul>
+    <h4>After the opening</h4><p>${esc(op.aim)}</p>
+    ${op.traps.length ? '<h4>Traps to know</h4>' + op.traps.map((t, i) => `
+      <div class="trap-item"><strong>${esc(t.name)}</strong>
+        <span class="moves-text">${esc(moveText(t.line))}</span>
+        <p>${esc(t.text)}</p>
+        <button class="link-btn" data-trap="${i}">Show it on the board</button></div>`).join('') : ''}`;
+}
+function openAbout() {
+  renderAbout();
+  $('about').hidden = $('scrim').hidden = false;
+  document.body.classList.add('drawer-open');
+  $('about-close').focus();
+}
+function closeAbout() {
+  if ($('about').hidden) return;
+  $('about').hidden = $('scrim').hidden = true;
+  document.body.classList.remove('drawer-open');
+}
+function showTrap(op, t) {
+  // Load the whole trap line, then sit where it leaves the opening's main moves,
   // so ▶ / → steps through it.
-  const moves = t.line.split(' ');
   const start = Math.max(0, ...op.roots.filter(r => (t.line + ' ').startsWith(r + ' ')).map(r => r.split(' ').length));
-  state.line = moves;
-  state.cursor = Math.min(start, moves.length);
-  render();
-  if (innerWidth <= 900) document.querySelector('.board-card').scrollIntoView({ behavior: 'smooth' });
+  closeAbout();
+  loadLine(t.line, start);
+}
+
+$('about-btn').onclick = openAbout;
+$('about-close').onclick = closeAbout;
+$('scrim').onclick = closeAbout;
+$('trap-chip').onclick = () => { state.trapOpen = !state.trapOpen; renderCaption(); };
+$('caption').addEventListener('click', e => {
+  if (e.target.id === 'trap-show' && trapHere) {
+    // Step back to where the trap starts, keeping the rest of the line ahead.
+    const t = trapHere.t, start = Math.max(0, ...shownOp.roots.filter(r => (t.line + ' ').startsWith(r + ' ')).map(r => r.split(' ').length));
+    loadLine(t.line, Math.max(start, state.cursor));
+  }
+});
+$('about-body').addEventListener('click', e => {
+  const b = e.target.closest('[data-trap]');
+  if (b && shownOp) showTrap(shownOp, shownOp.traps[+b.dataset.trap]);
 });
 
 function renderOpeningName() {
@@ -246,36 +240,9 @@ function renderHistory() {
   }).join('');
 }
 
-function renderBands() {
-  const [lo, hi] = state.range;
-  $('bands').innerHTML = data.getMeta().bands.map((b, i) =>
-    `<button class="band${i >= lo && i <= hi ? ' on' : ''}" data-band="${i}" aria-pressed="${i >= lo && i <= hi}">${b.replace('-', '–')}</button>`).join('');
-  $('band-hint').textContent = state.pick !== null
-    ? 'Now tap a second band to make a range, or tap the same one again for just that band.'
-    : `Showing ${bandLabel(lo, hi)}. Tap your band, then a second one to make a range (a range gives more games per position).`;
-  $('rating-value').textContent = bandLabel(lo, hi);
-}
-
-// ---------- rating popover ----------
-function openRating(open) {
-  $('rating-pop').hidden = !open;
-  $('rating-pill').setAttribute('aria-expanded', String(open));
-  if (!open) {
-    state.pick = null;
-    $('pop-welcome').hidden = true;
-    localStorage.setItem(STORE, JSON.stringify(state.range));
-    renderBands();
-  }
-}
-$('rating-pill').addEventListener('click', e => { e.stopPropagation(); openRating($('rating-pop').hidden); });
-$('pop-done').addEventListener('click', () => openRating(false));
-document.addEventListener('click', e => {
-  if (!$('rating-pop').hidden && !e.target.closest('.rating-menu')) openRating(false);
-});
-
 function rangeFor(counts) {
   // Widen the range one band at a time until there are enough games.
-  let [lo, hi] = state.range;
+  let [lo, hi] = rating.range;
   const total = (l, h) => Object.values(counts).reduce((s, c) => s + data.tally(c, l, h).n, 0);
   const max = data.getMeta().bands.length - 1;
   while (total(lo, hi) < MIN_GAMES && (lo > 0 || hi < max)) {
@@ -305,17 +272,16 @@ function renderMoves(g, counts) {
     return;
   }
   const [lo, hi] = rangeFor(counts);
-  const widened = lo !== state.range[0] || hi !== state.range[1];
-  const here = epdOf(g);
-  const curName = data.nameOf(here);
+  const widened = lo !== rating.range[0] || hi !== rating.range[1];
+  const curName = data.nameOf(epdOf(g));
 
   for (const [san, c] of Object.entries(counts)) {
     const t = data.tally(c, lo, hi);
     if (!t.n) continue;
     const child = new Chess(g.fen());
     const mv = child.move(san);
-    const nm = data.nameOf(epdOf(child));
-    rows.push({ san, t, from: mv.from, to: mv.to, name: shortName(nm, curName), epd: epdOf(child), note: !!curated.noteFor(epdOf(child)) });
+    const e = epdOf(child);
+    rows.push({ san, t, from: mv.from, to: mv.to, name: shortName(data.nameOf(e), curName), epd: e, note: !!curated.noteFor(e) });
   }
   rows.sort((a, b) => b.t.n - a.t.n);
   const total = rows.reduce((s, r) => s + r.t.n, 0);
@@ -334,16 +300,23 @@ function renderMoves(g, counts) {
 
   if (widened) {
     notice.hidden = false;
-    notice.innerHTML = `Only a few games at ${bandLabel(...state.range)} reach this position, so this shows <b>${bandLabel(lo, hi)}</b>.`;
+    notice.innerHTML = `Only a few games at ${bandLabel(...rating.range)} reach this position, so this shows <b>${bandLabel(lo, hi)}</b>.`;
   }
   $('summary').innerHTML = `
     <div class="summary-line"><span>Games from this position${widened ? ` (${bandLabel(lo, hi)})` : ''}</span><strong>${total.toLocaleString()}</strong></div>
     ${resultsBar(sum, true)}`;
-  $('moves-sub').textContent = `${g.turn() === 'w' ? 'White' : 'Black'} to move`;
+  $('moves-sub').textContent = `${white ? 'White' : 'Black'} to move`;
 
+  const tags = r => {
+    const t = [];
+    if (r.note) t.push('<span class="tag note" title="There is a note on this move">Note</span>');
+    if (r.pop) t.push('<span class="tag pop" title="Played most often at this rating">Most played</span>');
+    if (r.best) t.push(`<span class="tag best" title="Best score for ${white ? 'White' : 'Black'} at this rating (moves played in at least 3% of games)">Best results</span>`);
+    return t.length ? `<span class="tags">${t.join('')}</span>` : '';
+  };
   list.innerHTML = rows.map((r, i) => `
     <li class="move" tabindex="0" data-i="${i}">
-      <span class="who"><span class="san">${esc(r.san)}${r.pop || r.best || r.note ? `<span class="tags">${r.note ? '<span class="tag note" title="There is a note on this move">Note</span>' : ''}${r.pop ? '<span class="tag pop" title="Played most often at this rating">Most played</span>' : ''}${r.best ? `<span class="tag best" title="Best score for ${white ? 'White' : 'Black'} at this rating (moves played in at least 3% of games)">Best results</span>` : ''}</span>` : ''}</span>${r.name ? `<span class="name" title="${esc(r.name)}">${esc(r.name)}</span>` : ''}</span>
+      <span class="who"><span class="san">${esc(r.san)}${tags(r)}</span>${r.name ? `<span class="name" title="${esc(r.name)}">${esc(r.name)}</span>` : ''}</span>
       <span class="pl"><span class="played">${pct(r.t.n, total).toFixed(pct(r.t.n, total) < 10 ? 1 : 0)}%</span>
         <span class="share"><i style="width:${pct(r.t.n, rows[0].t.n)}%"></i></span>
         <span class="games">${fmtCount(r.t.n)} games</span></span>
@@ -383,20 +356,9 @@ $('moves').addEventListener('mouseover', e => {
   if (i !== state.hover) { state.hover = i; drawArrows(); }
 });
 $('moves').addEventListener('mouseleave', () => { state.hover = null; drawArrows(); });
-
 $('history').addEventListener('click', e => {
   const b = e.target.closest('button[data-ply]');
   if (b) go(+b.dataset.ply);
-});
-$('bands').addEventListener('click', e => {
-  const b = e.target.closest('.band');
-  if (!b) return;
-  e.stopPropagation(); // the buttons are re-rendered, so don't let the outside-click check see a detached target
-  const i = +b.dataset.band;
-  if (state.pick === null) { state.range = [i, i]; state.pick = i; }
-  else { state.range = [Math.min(i, state.pick), Math.max(i, state.pick)]; state.pick = null; }
-  localStorage.setItem(STORE, JSON.stringify(state.range));
-  render();
 });
 $('btn-start').onclick = () => go(0);
 $('btn-back').onclick = () => go(state.cursor - 1);
@@ -409,8 +371,8 @@ $('btn-eval').onclick = () => {
 };
 $('btn-flip').onclick = () => { state.orientation = state.orientation === 'white' ? 'black' : 'white'; render(); };
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && !$('rating-pop').hidden) { openRating(false); return; }
-  if (e.target.closest('input, textarea')) return;
+  if (e.key === 'Escape' && !$('about').hidden) { closeAbout(); return; }
+  if (e.target.closest('input, textarea') || !$('rating-pop').hidden) return;
   if (e.key === 'ArrowLeft') go(state.cursor - 1);
   else if (e.key === 'ArrowRight') go(state.cursor + 1);
   else if (e.key === 'Home') go(0);
@@ -420,116 +382,30 @@ document.addEventListener('keydown', e => {
   else return;
   e.preventDefault();
 });
-
-// ---------- opening finder ----------
-const QUICK = [ // the curated openings (with notes)
-  ['Italian', 'e4 e5 Nf3 Nc6 Bc4'],
-  ['Ruy Lopez', 'e4 e5 Nf3 Nc6 Bb5'],
-  ['Scotch', 'e4 e5 Nf3 Nc6 d4'],
-  ['Vienna', 'e4 e5 Nc3'],
-  ["King's Gambit", 'e4 e5 f4'],
-  ["Queen's Gambit", 'd4 d5 c4'],
-  ['London', 'd4 d5 Bf4'],
-  ['Sicilian Najdorf', 'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6'],
-  ['Caro-Kann', 'e4 c6'],
-  ['French', 'e4 e6'],
-  ['Scandinavian', 'e4 d5'],
-  ['Pirc', 'e4 d6 d4 Nf6 Nc3 g6'],
-  ['QGD', 'd4 d5 c4 e6'],
-  ["King's Indian", 'd4 Nf6 c4 g6 Nc3 Bg7 e4 d6'],
-];
-$('quick').innerHTML = '<span class="hint">With notes:</span>' + QUICK.map(([n, m], i) =>
-  `<button class="chip featured" data-q="${i}" title="${esc(moveText(m))}">${esc(n)}</button>`).join('');
-$('quick').addEventListener('click', e => {
-  const b = e.target.closest('.chip');
-  if (b) loadLine(QUICK[+b.dataset.q][1]);
-});
-
-function loadLine(moves) {
-  state.line = moves.split(' ');
-  state.cursor = state.line.length;
-  render();
-  if (innerWidth <= 900) document.querySelector('.board-card').scrollIntoView({ behavior: 'smooth' });
-}
-
-let openings = null, results = [], sel = -1;
-const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/['’]/g, '');
-async function loadOpenings() {
-  if (!openings) {
-    // data/openings.json comes with each data build; openings.json is the fallback copy in the repo.
-    let r = await fetch('data/openings.json');
-    if (!r.ok) r = await fetch('openings.json');
-    openings = r.ok ? (await r.json()).map(o => ({ eco: o[0], name: o[1], moves: o[2], games: o[3], key: norm(o[0] + ' ' + o[1]) })) : [];
-  }
-  return openings;
-}
-function moveText(moves) {
-  return moves.split(' ').map((m, i) => (i % 2 === 0 ? `${i / 2 + 1}.${m}` : m)).join(' ');
-}
-async function search(q) {
-  const words = norm(q).split(/\s+/).filter(Boolean);
-  const box = $('search-results');
-  if (!words.length) { box.hidden = true; $('search').setAttribute('aria-expanded', 'false'); return; }
-  const list = await loadOpenings();
-  results = list.filter(o => words.every(w => o.key.includes(w))).slice(0, 8);
-  sel = results.length ? 0 : -1;
-  box.innerHTML = results.length ? results.map((o, i) => `
-    <li role="option" data-i="${i}" aria-selected="${i === sel}">
-      <span class="eco">${o.eco}</span><span class="r-name">${esc(o.name)}</span>
-      <span class="r-games">${fmtCount(o.games)}</span><span class="r-moves">${esc(moveText(o.moves))}</span>
-    </li>`).join('') : '<li class="r-empty">No opening by that name in the data.</li>';
-  box.hidden = false;
-  $('search').setAttribute('aria-expanded', 'true');
-}
-function pickResult(i) {
-  const o = results[i];
-  if (!o) return;
-  $('search').value = '';
-  $('search-results').hidden = true;
-  $('search').blur();
-  loadLine(o.moves);
-}
-$('search').addEventListener('focus', loadOpenings);
-$('search').addEventListener('input', e => search(e.target.value));
-$('search').addEventListener('keydown', e => {
-  const items = [...$('search-results').querySelectorAll('li[data-i]')];
-  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-    e.preventDefault();
-    if (!items.length) return;
-    sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
-    items.forEach((li, i) => li.setAttribute('aria-selected', String(i === sel)));
-    items[sel].scrollIntoView({ block: 'nearest' });
-  } else if (e.key === 'Enter') { e.preventDefault(); pickResult(sel); }
-  else if (e.key === 'Escape') { $('search-results').hidden = true; }
-});
-$('search-results').addEventListener('mousedown', e => {
-  const li = e.target.closest('li[data-i]');
-  if (li) { e.preventDefault(); pickResult(+li.dataset.i); }
-});
-$('search').addEventListener('blur', () => setTimeout(() => { $('search-results').hidden = true; }, 100));
+mountSearch($('search'), $('search-results'), o => loadLine(o.moves));
 
 // ---------- start ----------
+function fromUrl() {
+  const g = new Chess(), line = [];
+  for (const san of decodeURIComponent(location.hash.slice(1)).split(',').filter(Boolean)) {
+    try { g.move(san); line.push(san); } catch { break; }
+  }
+  return line;
+}
 (async () => {
   try {
     const [meta] = await Promise.all([data.init(), curated.load().catch(() => [])]);
-    const months = meta.months.length > 1 ? `${meta.months[0]} to ${meta.months[meta.months.length - 1]}` : meta.months[0];
-    $('intro-sub').textContent = `What real players at your rating actually play, and how it turns out. Based on ${fmtCount(meta.games_kept)} rated blitz, rapid and classical games on Lichess.`;
-    $('data-credit').innerHTML = `Game data: <a href="https://database.lichess.org/" rel="noopener">Lichess open database</a> (CC0), ${months}, ${meta.games_kept.toLocaleString()} games · updated ${meta.built}.`;
-    // Restore a line from the URL (#e4,e5,Nf3), on load and when the hash is edited by hand.
-    const fromUrl = () => {
-      const g = new Chess(), line = [];
-      for (const san of decodeURIComponent(location.hash.slice(1)).split(',').filter(Boolean)) {
-        try { g.move(san); line.push(san); } catch { break; }
-      }
-      return line;
-    };
+    footerCredit(meta);
+    mountRating(render);
     state.line = fromUrl();
     state.cursor = state.line.length;
+    // Black openings start from Black's side of the board.
+    const op = curated.active(lineEpds());
+    if (op && op.side === 'black' && new URLSearchParams(location.search).get('side') !== 'white') state.orientation = 'black';
     cg.set({ animation: { enabled: false } }); // don't animate from the start position on load
     render();
     cg.set({ animation: { enabled: true } });
     addEventListener('hashchange', () => { state.line = fromUrl(); state.cursor = state.line.length; render(); });
-    if (firstVisit) { $('pop-welcome').hidden = false; openRating(true); }
   } catch (err) {
     $('moves').innerHTML = `<li class="empty-state"><strong>Data not available</strong>${esc(String(err.message || err))}</li>`;
   }
