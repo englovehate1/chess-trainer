@@ -24,6 +24,7 @@ import re
 import sys
 import time
 import urllib.request
+from array import array
 
 import chess
 import zstandard
@@ -115,16 +116,36 @@ def main():
     ap.add_argument("--max-games", type=int, default=200_000, help="games read from the stream (before filtering)")
     ap.add_argument("--max-ply", type=int, default=16, help="depth for the whole tree")
     ap.add_argument("--min-games", type=int, default=20, help="drop moves seen fewer times than this (all bands)")
-    ap.add_argument("--prune-every", type=int, default=500_000)
+    ap.add_argument("--max-paths", type=int, default=18_000_000,
+                    help="prune rare lines only when this many move sequences are held (memory cap)")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 
     deep = {tuple(k.split()): v for k, v in DEEP_ROOTS.items()}
     deepest = max([args.max_ply, *deep.values()])
-    counts = {}  # "e4 e5 Nf3" -> [NB*3 ints]
+    W = NB * 3
+    slot = {}               # "e4 e5 Nf3" -> slot number
+    data = array("I")       # W counts per slot (band x result)
+    tot = array("I")        # total games per slot, for fast pruning
     read = kept = 0
     t0 = time.time()
 
+    def prune():
+        nonlocal slot, data, tot
+        before = len(slot)
+        for floor in (1, 2, 3, 5, 8):
+            keep = {p: i for p, i in slot.items() if tot[i] > floor or p.count(" ") < 3}
+            if len(keep) < 0.6 * args.max_paths:
+                break
+        new_data, new_tot, new_slot = array("I"), array("I"), {}
+        for p, i in keep.items():
+            new_slot[p] = len(new_tot)
+            new_tot.append(tot[i])
+            new_data.extend(data[i * W:(i + 1) * W])
+        slot, data, tot = new_slot, new_data, new_tot
+        print(f"pruned at {read:,} read: {before:,}->{len(slot):,} paths (dropped <= {floor})", flush=True)
+
+    zeros = array("I", [0] * W)
     for headers, movetext in games(open_stream(args.source)):
         read += 1
         if read > args.max_games:
@@ -146,50 +167,53 @@ def main():
         path = ""
         for k, mv in enumerate(moves[:limit]):
             path = mv if k == 0 else path + " " + mv
-            c = counts.get(path)
-            if c is None:
-                c = counts[path] = [0] * (NB * 3)
-            c[idx] += 1
+            i = slot.get(path)
+            if i is None:
+                i = slot[path] = len(tot)
+                tot.append(0)
+                data.extend(zeros)
+            data[i * W + idx] += 1
+            tot[i] += 1
 
-        if read % args.prune_every == 0:
-            # Keep memory bounded: drop deep one-off lines (they can't reach --min-games).
-            before = len(counts)
-            for p in [p for p, c in counts.items() if sum(c) == 1 and p.count(" ") >= 5]:
-                del counts[p]
-            print(f"{read:,} read, {kept:,} kept, {before:,}->{len(counts):,} paths, {time.time()-t0:.0f}s", flush=True)
+        # Prune only when memory is full. Pruning on a fixed timer kept
+        # deleting rare-but-real deep lines before they could build up.
+        if len(slot) > args.max_paths:
+            prune()
+        if read % 1_000_000 == 0:
+            print(f"{read:,} read, {kept:,} kept, {len(slot):,} paths, {time.time()-t0:.0f}s", flush=True)
 
-    # Prune rare lines.
-    kept_paths = {p: c for p, c in counts.items() if sum(c) >= args.min_games}
-    del counts
+    # Keep lines seen at least --min-games times.
+    kept_paths = sorted(p for p, i in slot.items() if tot[i] >= args.min_games)
 
-    # Merge transpositions: position (EPD) -> {san: counts}.
+    # Merge transpositions: position (EPD) -> {san: counts}. Sorted order puts
+    # each path's descendants right after it, so a stack of boards is enough.
     positions = {}
-    boards = {"": chess.Board()}
-    for path in sorted(kept_paths, key=lambda p: p.count(" ")):
+    stack = [("", chess.Board())]
+    for path in kept_paths:
+        while stack[-1][0] and not path.startswith(stack[-1][0] + " "):
+            stack.pop()
         parent, _, san = path.rpartition(" ")
-        board = boards.get(parent)
-        if board is None:  # parent pruned (rare); rebuild from scratch
+        if stack[-1][0] != parent:  # parent pruned (rare): rebuild it
             board = chess.Board()
-            ok = True
-            for m in parent.split():
-                try:
+            try:
+                for m in parent.split():
                     board.push_san(m)
-                except ValueError:
-                    ok = False
-                    break
-            if not ok:
+            except ValueError:
                 continue
-        key = board.epd()
+        else:
+            board = stack[-1][1]
         child = board.copy(stack=False)
         try:
             child.push_san(san)
         except ValueError:
             continue
-        boards[path] = child
-        node = positions.setdefault(key, {})
+        stack.append((path, child))
+        i = slot[path]
+        c = list(data[i * W:(i + 1) * W])
+        node = positions.setdefault(board.epd(), {})
         acc = node.get(san)
-        c = kept_paths[path]
-        node[san] = c[:] if acc is None else [a + b for a, b in zip(acc, c)]
+        node[san] = c if acc is None else [a + b for a, b in zip(acc, c)]
+    del slot, data, tot
 
     out = {
         "v": 1,
