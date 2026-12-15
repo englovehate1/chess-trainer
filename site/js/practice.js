@@ -24,7 +24,7 @@ const state = {
   line: [], startPly: 0, you: 'white', orientation: 'white',
   op: null,         // curated opening being practised (or null)
   log: [],          // { ply, san, who: 'you'|'opp', kind, text }
-  busy: false, here: null, verdict: null, hint: null, bookEndPly: null, token: 0,
+  busy: false, here: null, verdict: null, shownRange: null, hint: null, bookEndPly: null, token: 0,
 };
 let explorerLine = null; // a line passed in from Explore (#e4,e5,...)
 
@@ -125,7 +125,7 @@ const num = ply => (ply % 2 === 0 ? `${ply / 2 + 1}.` : `${Math.floor(ply / 2) +
 
 function renderLog() {
   const tags = { good: 'Good', ok: 'Playable', weak: 'Weaker', mistake: 'Mistake', book: 'Book', off: 'Sideline' };
-  $('log').innerHTML = state.log.map(e => `
+  $('log').innerHTML = state.log.map(e => e.who === 'sys' ? `<li class="sys">${e.text}</li>` : `
     <li class="${e.who}"><span class="l-move">${num(e.ply)}${esc(e.san)}</span>
       ${e.kind && tags[e.kind] ? `<span class="l-tag t-${e.kind}">${tags[e.kind]}</span>` : ''}
       ${e.text ? `<span class="l-text">${e.text}</span>` : ''}</li>`).join('');
@@ -134,6 +134,22 @@ function renderLog() {
   $('score').textContent = mine.length ? `${n('good')} good · ${n('ok')} playable · ${n('weak') + n('mistake')} weaker` : '';
   $('log').scrollTop = $('log').scrollHeight; // scroll the list only, never the page
 }
+
+// When too few games at the chosen rating reach a position, bookAt() borrows
+// neighbouring bands. Say so in the log whenever the range in use changes.
+const ownLabel = () => bandLabel(...rating.range);
+function rangeNote(book) {
+  const label = bandLabel(book.lo, book.hi);
+  if (label === (state.shownRange || ownLabel())) return '';
+  state.shownRange = label;
+  const text = book.widened
+    ? `From here: games at <b>${label}</b>. Too few games at ${ownLabel()} reach this position.`
+    : `Back to games at your rating (<b>${label}</b>).`;
+  state.log.push({ ply: state.line.length, who: 'sys', text, label });
+  renderLog();
+  return text;
+}
+const atRating = book => (book.widened ? `at ${bandLabel(book.lo, book.hi)}` : 'at your rating');
 
 // ---------- flow ----------
 async function nextTurn() {
@@ -147,13 +163,18 @@ async function nextTurn() {
     const book = await bookAt(g);
     if (token !== state.token) return;
     if (!book) return bookEnd();
-    if (yourTurn) { state.here = book; drawBoard(); return; }
-    return opponentBook(book, token);
+    const note = rangeNote(book);
+    if (yourTurn) {
+      state.here = book; drawBoard();
+      if (note) $('coach').insertAdjacentHTML('beforeend', `<p class="c-range">${note}</p>`);
+      return;
+    }
+    return opponentBook(book, token, note);
   }
   if (state.phase === 'engine' && !yourTurn) return opponentEngine(token);
 }
 
-async function opponentBook(book, token) {
+async function opponentBook(book, token, note = '') {
   state.busy = true; drawBoard();
   const pool = prefs.opp === 'main' ? book.rows.filter(r => r.share >= 0.10) : book.rows;
   const list = pool.length ? pool : [book.main];
@@ -170,7 +191,8 @@ async function opponentBook(book, token) {
   renderLog();
   coach(sideline ? 'opp' : 'info', sideline
     ? `Your opponent left the main line with <b>${num(ply)}${esc(pick.san)}</b>, a move played in ${pc(100 * pick.share)} of games here. Find the best reply.`
-    : `${sideName(mover(ply))} played <b>${num(ply)}${esc(pick.san)}</b>. Your move.`);
+    : `${sideName(mover(ply))} played <b>${num(ply)}${esc(pick.san)}</b>. Your move.`,
+    note ? `<p class="c-range">${note}</p>` : '');
   nextTurn();
 }
 
@@ -200,12 +222,12 @@ async function onUserMove(from, to) {
     let kind, text;
     if (row === best || diff <= 2) {
       kind = 'good';
-      text = row === best ? `<b>${esc(mv.san)}</b> scores best here at your rating (${pc(row.score)} for ${sideName(state.you)}).`
+      text = row === best ? `<b>${esc(mv.san)}</b> scores best here ${atRating(book)} (${pc(row.score)} for ${sideName(state.you)}).`
         : `<b>${esc(mv.san)}</b> scores about as well as the best move (${pc(row.score)}; ${esc(best.san)} ${pc(best.score)}).`;
       if (row === book.main && row !== best) text += ' It is also the most played move.';
     } else if (diff <= 6) {
       kind = 'ok';
-      text = `<b>${esc(mv.san)}</b> scores ${pc(row.score)} for ${sideName(state.you)}; <b>${esc(best.san)}</b> scores ${pc(best.score)} at your rating.`;
+      text = `<b>${esc(mv.san)}</b> scores ${pc(row.score)} for ${sideName(state.you)}; <b>${esc(best.san)}</b> scores ${pc(best.score)} ${atRating(book)}.`;
     } else {
       kind = 'weak';
       text = `<b>${esc(mv.san)}</b> scores only ${pc(row.score)} here; <b>${esc(best.san)}</b> scores ${pc(best.score)}.`;
@@ -298,6 +320,7 @@ function takeBack() {
   engine.stop();
   state.line = state.line.slice(0, i);
   state.log = state.log.filter(e => e.ply < i);
+  state.shownRange = [...state.log].reverse().find(e => e.who === 'sys')?.label || null;
   state.hint = null;
   state.verdict = null;
   if (state.bookEndPly !== null && i < state.bookEndPly) { state.phase = 'book'; state.bookEndPly = null; $('end').hidden = true; }
@@ -314,7 +337,7 @@ async function hint() {
     const mv = new Chess(g.fen()).move(b.best.san);
     state.hint = { from: mv.from, to: mv.to };
     drawBoard();
-    coach('info', `Best results at your rating: <b>${esc(b.best.san)}</b> (${pc(b.best.score)} for ${sideName(state.you)}).` +
+    coach('info', `Best results ${atRating(b)}: <b>${esc(b.best.san)}</b> (${pc(b.best.score)} for ${sideName(state.you)}).` +
       (b.main !== b.best ? ` Most played: <b>${esc(b.main.san)}</b> (${pc(100 * b.main.share)} of games).` : ' It is also the most played move.'));
   } else if (state.phase === 'engine') {
     coach('info', 'Asking Stockfish…');
@@ -369,7 +392,7 @@ function start() {
   state.op = prefs.opening === 'here' ? null : curated.all().find(o => o.id === prefs.opening);
   state.line = startLine().slice();
   state.startPly = state.line.length;
-  state.log = []; state.hint = null; state.verdict = null; state.bookEndPly = null; state.busy = false;
+  state.log = []; state.hint = null; state.verdict = null; state.shownRange = null; state.bookEndPly = null; state.busy = false;
   state.phase = 'book';
   if (!state.op) state.op = curated.active([...Array(state.line.length + 1).keys()].map(k => epdOf(gameAt(k))));
   $('setup').hidden = true;

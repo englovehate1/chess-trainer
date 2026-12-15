@@ -349,6 +349,8 @@ body.drawer-open { overflow: hidden; }
 .log li { padding: 7px 4px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
 .log li:first-child { border-top: 0; }
 .log li.opp .l-move { color: var(--muted); }
+.log li.sys { display: block; font-size: 12.5px; color: var(--ink-2); background: var(--surface-2); border-radius: 8px; padding: 6px 10px; margin: 4px 0; border-top: 0; }
+.c-range { font-size: 13px; color: var(--ink-2); background: var(--surface-2); border-radius: 8px; padding: 6px 10px; }
 .l-move { font-weight: 700; min-width: 62px; }
 .l-text { flex-basis: 100%; font-size: 13px; color: var(--ink-2); }
 .l-tag { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; padding: 1px 7px; border-radius: 99px; border: 1px solid var(--line); }
