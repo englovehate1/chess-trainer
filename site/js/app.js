@@ -5,7 +5,7 @@ import { Chess, SQUARES } from '../vendor/chess.js/chess.js';
 import * as data from './data.js';
 import * as engine from './engine.js';
 import * as curated from './curated.js';
-import { $, pct, esc, fmtCount, moveText, resultsBar, bandLabel, rating, mountRating, mountSearch, footerCredit } from './common.js';
+import { $, pct, esc, fmtCount, moveText, resultsBar, bandLabel, rating, mountRating, mountSearch, loadOpenings, footerCredit } from './common.js';
 
 const MIN_GAMES = 30; // below this in the chosen range, widen the range
 
@@ -99,6 +99,7 @@ async function render() {
   if (token !== state.token) return;
   renderOpeningName();
   renderMoves(g, counts);
+  renderVariations(token);
 }
 
 // ---------- evaluation bar ----------
@@ -221,6 +222,44 @@ $('caption').addEventListener('click', e => {
 $('about-body').addEventListener('click', e => {
   const b = e.target.closest('[data-trap]');
   if (b && shownOp) showTrap(shownOp, shownOp.traps[+b.dataset.trap]);
+});
+
+// ---------- named variations that continue from this position ----------
+async function renderVariations(token) {
+  const card = $('vars');
+  const here = state.line.slice(0, state.cursor);
+  if (!here.length) { card.hidden = true; return; }
+  const list = await loadOpenings();
+  if (token !== state.token) return;
+  const prefix = here.join(' ') + ' ';
+  const family = ($('opening-name').textContent || '').split(':')[0];
+  // Each name once: its most-played line.
+  const byName = new Map();
+  for (const o of list) {
+    if (!(o.moves + ' ').startsWith(prefix) || o.moves.length + 1 <= prefix.length) continue;
+    const cur = byName.get(o.name);
+    if (!cur || o.games > cur.games) byName.set(o.name, o);
+  }
+  const vars = [...byName.values()].sort((a, b) => b.games - a.games);
+  if (!vars.length) { card.hidden = true; return; }
+  card.hidden = false;
+  if (!card.dataset.init) { card.open = innerWidth > 900; card.dataset.init = '1'; }
+  $('vars-sub').textContent = vars.length > 12 ? `top 12 of ${vars.length}` : `${vars.length}`;
+  const n = here.length;
+  const rest = o => o.moves.split(' ').slice(n).map((m, i) => {
+    const ply = n + i;
+    return ply % 2 === 0 ? `${ply / 2 + 1}.${m}` : (i === 0 ? `${Math.floor(ply / 2) + 1}…${m}` : m);
+  }).join(' ');
+  const label = o => (o.name.startsWith(family + ': ') ? o.name.slice(family.length + 2) : o.name);
+  $('vars-list').innerHTML = vars.slice(0, 12).map((o, i) => `
+    <li><button data-v="${i}"><span class="v-name">${esc(label(o))}</span>
+      <span class="v-moves">${esc(rest(o))}</span><span class="v-games">${fmtCount(o.games)}</span></button></li>`).join('');
+  card._vars = vars;
+}
+$('vars-list').addEventListener('click', e => {
+  const b = e.target.closest('[data-v]');
+  const o = b && $('vars')._vars[+b.dataset.v];
+  if (o) loadLine(o.moves);
 });
 
 function renderOpeningName() {

@@ -56,38 +56,63 @@ async function renderStats() {
   }
 }
 
-// Every opening family in the data, biggest first, with its main variations.
-async function renderAll() {
+// Every opening family in the data as one compact tile; variations live on the board page.
+const FILTERS = [
+  ['all', 'All', () => true],
+  ['white', 'For White', f => f.side === 'white'],
+  ['e4', 'For Black vs 1.e4', f => f.side === 'black' && f.first === 'e4'],
+  ['d4', 'For Black vs 1.d4', f => f.side === 'black' && f.first === 'd4'],
+  ['other', 'Other first moves', f => f.first !== 'e4' && f.first !== 'd4'],
+  ['gambit', 'Gambits', f => /gambit/i.test(f.name) && !/declined/i.test(f.name)],
+];
+const TOP = 30;
+let fams = [], filter = 'all', showAll = false;
+
+async function buildFamilies() {
   const list = await loadOpenings();
-  const fams = new Map();
+  const map = new Map();
   for (const o of list) {
-    const fam = o.name.split(':')[0];
-    if (!fams.has(fam)) fams.set(fam, { name: fam, games: 0, items: [] });
-    const f = fams.get(fam);
+    const name = o.name.split(':')[0];
+    if (!map.has(name)) map.set(name, { name, games: 0, count: 0, base: o });
+    const f = map.get(name);
     f.games += o.games;
-    f.items.push(o);
+    f.count++;
+    if (o.moves.split(' ').length < f.base.moves.split(' ').length) f.base = o;
   }
-  const sorted = [...fams.values()].sort((a, b) => b.games - a.games);
-  const fam = (f, open) => {
-    // The family's own entry (the shortest line) is the link on the family name.
-    const base = f.items.reduce((a, b) => (b.moves.split(' ').length < a.moves.split(' ').length ? b : a));
-    const vars = f.items.filter(o => o !== base).sort((a, b) => b.games - a.games).slice(0, 12);
-    return `<details class="family"${open ? ' open' : ''}>
-      <summary><span class="f-name">${esc(f.name)}</span><span class="f-games">${fmtCount(f.games)}</span></summary>
-      <ul>
-        <li><a href="${boardLink(base.moves)}"><span class="v-name">${esc(base.name)}</span><span class="v-moves">${esc(moveText(base.moves))}</span></a></li>
-        ${vars.map(o => `<li><a href="${boardLink(o.moves)}"><span class="v-name">${esc(o.name.slice(f.name.length + 2) || o.name)}</span><span class="v-moves">${esc(moveText(o.moves))}</span></a></li>`).join('')}
-      </ul>
-      ${f.items.length > 13 ? `<p class="hint small">${f.items.length - 13} more in the search above.</p>` : ''}
-    </details>`;
-  };
-  const TOP = 30;
-  $('families').innerHTML = sorted.slice(0, TOP).map(f => fam(f)).join('') +
-    (sorted.length > TOP ? `<button class="more-btn" id="more-fams">Show all ${sorted.length} families</button>` : '');
-  $('all-count').textContent = `${list.length.toLocaleString()} named openings in ${sorted.length} families. Counts are games in the database (all ratings).`;
-  const more = $('more-fams');
-  if (more) more.onclick = () => { more.remove(); $('families').insertAdjacentHTML('beforeend', sorted.slice(TOP).map(f => fam(f)).join('')); };
+  fams = [...map.values()].sort((a, b) => b.games - a.games).map(f => {
+    const plies = f.base.moves.split(' ');
+    // The side that made the defining move: odd number of plies = White's choice.
+    return { ...f, side: plies.length % 2 ? 'white' : 'black', first: plies[0] };
+  });
+  $('all-count').textContent = `${list.length.toLocaleString()} named openings in ${fams.length} families. Open one to see its variations on the board. Game counts are all ratings.`;
+  $('fam-filters').innerHTML = FILTERS.map(([id, label]) =>
+    `<button class="chip${id === filter ? ' on' : ''}" data-f="${id}" aria-pressed="${id === filter}">${label}</button>`).join('');
+  renderFamilies();
 }
+
+function renderFamilies() {
+  const test = FILTERS.find(f => f[0] === filter)[2];
+  const shown = fams.filter(test);
+  const list = showAll ? shown : shown.slice(0, TOP);
+  const sideLabel = f => (f.side === 'white' ? 'For White' : 'For Black');
+  $('families').innerHTML = list.map(f => `
+    <a class="fam-tile" href="${boardLink(f.base.moves)}">
+      <span class="ft-name">${esc(f.name)}</span>
+      <span class="ft-meta"><span>${esc(moveText(f.base.moves))}</span></span>
+      <span class="ft-meta"><span class="ft-side ${f.side}">${sideLabel(f)}</span><span>${fmtCount(f.games)} games</span>${f.count > 1 ? `<span>${f.count} variations</span>` : ''}</span>
+    </a>`).join('') +
+    (shown.length > list.length ? `<button class="more-btn" id="more-fams">Show all ${shown.length}</button>` : '');
+  const more = $('more-fams');
+  if (more) more.onclick = () => { showAll = true; renderFamilies(); };
+}
+$('fam-filters').addEventListener('click', e => {
+  const b = e.target.closest('[data-f]');
+  if (!b) return;
+  filter = b.dataset.f;
+  showAll = false;
+  $('fam-filters').querySelectorAll('[data-f]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+  renderFamilies();
+});
 
 mountSearch($('search'), $('search-results'), o => { location.href = boardLink(o.moves); });
 
@@ -99,7 +124,7 @@ mountSearch($('search'), $('search-results'), o => { location.href = boardLink(o
     $('intro-sub').textContent = `Pick an opening to learn it, or explore freely from the start. Moves and results come from ${fmtCount(meta.games_kept)} rated Lichess games, filtered to your rating.`;
     mountRating(renderStats);
     renderCards();
-    renderAll();
+    buildFamilies();
   } catch (err) {
     $('groups').innerHTML = `<p class="empty-state"><strong>Data not available</strong>${esc(String(err.message || err))}</p>`;
   }
