@@ -95,10 +95,13 @@ async function render() {
   $('btn-fwd').disabled = $('btn-end').disabled = state.cursor >= state.line.length;
 
   const counts = await data.node(epdOf(g));
+  // With no data here, check the previous position: if plenty of games played the
+  // last move, the data stopped following them (a depth limit), not the players.
+  const parent = !counts && state.cursor > 0 ? await data.node(epdOf(gameAt(state.cursor - 1))) : null;
   await data.namesReady();
   if (token !== state.token) return;
   renderOpeningName();
-  renderMoves(g, counts);
+  renderMoves(g, counts, parent);
   renderVariations(token);
 }
 
@@ -299,12 +302,17 @@ function shortName(nm, cur) {
   return family && nm[1].startsWith(family + ': ') ? nm[1].slice(family.length + 2) : nm[1];
 }
 
-function renderMoves(g, counts) {
+function renderMoves(g, counts, parent) {
   const list = $('moves'), notice = $('notice');
   notice.hidden = true;
   rows = [];
   if (!counts) {
-    list.innerHTML = `<li class="empty-state"><strong>Out of book</strong>Fewer than ${data.getMeta().min_games} games reached this position in the database, so there's no data from here.</li>`;
+    const maxBand = data.getMeta().bands.length - 1;
+    const lastSan = state.line[state.cursor - 1];
+    const reached = parent && parent[lastSan] ? data.tally(parent[lastSan], 0, maxBand).n : 0;
+    list.innerHTML = reached >= data.getMeta().min_games
+      ? `<li class="empty-state"><strong>The data stops here</strong>${reached.toLocaleString()} games reached this position, but the database doesn't follow games this deep in this line (to keep the data a manageable size), so there are no move statistics from here. Turn on <b>Eval</b> for Stockfish's view.</li>`
+      : `<li class="empty-state"><strong>Out of book</strong>Fewer than ${data.getMeta().min_games} games at any rating reached this position, so there's no data from here. Turn on <b>Eval</b> for Stockfish's view.</li>`;
     $('summary').innerHTML = '';
     $('moves-sub').textContent = '';
     drawArrows();
@@ -324,6 +332,26 @@ function renderMoves(g, counts) {
   }
   rows.sort((a, b) => b.t.n - a.t.n);
   const total = rows.reduce((s, r) => s + r.t.n, 0);
+
+  // Moves players at this rating (almost) never choose, but stronger players do:
+  // list them after the rest, with stats from the bands above.
+  const maxBand = data.getMeta().bands.length - 1;
+  const higher = [];
+  if (hi < maxBand) {
+    const up = Object.entries(counts).map(([san, c]) => ({ san, u: data.tally(c, hi + 1, maxBand) }));
+    const upTotal = up.reduce((s, x) => s + x.u.n, 0);
+    for (const { san, u } of up) {
+      const own = rows.find(r => r.san === san);
+      if ((own ? own.t.n : 0) >= 5 || u.n < 20 || u.n / upTotal < 0.02) continue;
+      if (own) rows.splice(rows.indexOf(own), 1);
+      const child = new Chess(g.fen());
+      const mv = child.move(san);
+      const e = epdOf(child);
+      higher.push({ san, t: u, from: mv.from, to: mv.to, name: shortName(data.nameOf(e), curName), epd: e, note: !!curated.noteFor(e), higher: true });
+    }
+    higher.sort((a, b) => b.t.n - a.t.n).splice(5);
+  }
+  const upLabel = hi < maxBand ? bandLabel(hi + 1, maxBand) : '';
 
   // Badges: most played, and the best-scoring move for the side to move
   // among moves with a real sample (>= 3% of games and >= 50 games).
@@ -353,7 +381,18 @@ function renderMoves(g, counts) {
     if (r.best) t.push(`<span class="tag best" title="Best score for ${white ? 'White' : 'Black'} at this rating (moves played in at least 3% of games)">Best results</span>`);
     return t.length ? `<span class="tags">${t.join('')}</span>` : '';
   };
-  list.innerHTML = rows.map((r, i) => `
+  const own = rows.length;
+  rows.push(...higher);
+  list.innerHTML = rows.map((r, i) => r.higher ? `
+    ${i === own ? `<li class="higher-head" aria-hidden="true">Played by stronger players (${upLabel})</li>` : ''}
+    <li class="move higher" tabindex="0" data-i="${i}">
+      <span class="who"><span class="san">${esc(r.san)}<span class="tags">${r.note ? '<span class="tag note">Note</span>' : ''}<span class="tag up" title="Rarely played at ${bandLabel(lo, hi)}; these numbers are from ${upLabel}">Higher ratings</span></span></span>${r.name ? `<span class="name" title="${esc(r.name)}">${esc(r.name)}</span>` : ''}</span>
+      <span class="pl"><span class="played">—</span>
+        <span class="share"></span>
+        <span class="games">${fmtCount(r.t.n)} at ${upLabel}</span></span>
+      ${resultsBar(r.t)}
+      <span class="num" title="Games at ${upLabel}">${fmtCount(r.t.n)}*</span>
+    </li>` : `
     <li class="move" tabindex="0" data-i="${i}">
       <span class="who"><span class="san">${esc(r.san)}${tags(r)}</span>${r.name ? `<span class="name" title="${esc(r.name)}">${esc(r.name)}</span>` : ''}</span>
       <span class="pl"><span class="played">${pct(r.t.n, total).toFixed(pct(r.t.n, total) < 10 ? 1 : 0)}%</span>
@@ -367,7 +406,7 @@ function renderMoves(g, counts) {
 }
 
 function drawArrows() {
-  const shapes = rows.slice(0, 3).map((r, i) => ({ orig: r.from, dest: r.to, brush: i === 0 ? 'top' : 'alt' }));
+  const shapes = rows.filter(r => !r.higher).slice(0, 3).map((r, i) => ({ orig: r.from, dest: r.to, brush: i === 0 ? 'top' : 'alt' }));
   if (state.hover !== null && rows[state.hover]) {
     const r = rows[state.hover];
     shapes.push({ orig: r.from, dest: r.to, brush: 'hover' });
