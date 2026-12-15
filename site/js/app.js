@@ -155,7 +155,7 @@ function renderEval(g) {
       } catch { }
     }
     const who = ev.mate !== null ? (ev.mate > 0 ? 'White mates' : 'Black mates') + ` in ${Math.abs(ev.mate)}`
-      : Math.abs(ev.cp) < 30 ? 'roughly equal' : (ev.cp > 0 ? 'White' : 'Black') + ' is better';
+      : Math.abs(ev.cp) < 50 ? 'roughly equal' : (ev.cp > 0 ? 'White' : 'Black') + ' is better';
     line.innerHTML = `<b>${engine.label(ev)}</b> (${who})${best} · Stockfish 19 lite, depth ${ev.depth}`;
   });
 }
