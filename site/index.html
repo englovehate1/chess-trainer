@@ -3,95 +3,88 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chess opening trainer (preview)</title>
+<title>Explore openings · Opening Trainer</title>
+<meta name="description" content="Learn chess openings by rating: real move frequencies and results from millions of Lichess games.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%23b4532a'/><text x='50' y='70' font-size='60' text-anchor='middle' fill='%23fffaf2'>♞</text></svg>">
 <link rel="stylesheet" href="vendor/chessground/chessground.base.css">
-<link rel="stylesheet" href="vendor/chessground/chessground.brown.css">
 <link rel="stylesheet" href="vendor/chessground/chessground.cburnett.css">
-<style>
-  body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; background: #f4f4f2; color: #222; }
-  h1 { font-size: 1.1rem; margin: 0 0 4px; }
-  .note { font-size: .85rem; color: #666; margin: 0 0 12px; }
-  .wrap { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; }
-  #board { width: min(92vw, 480px); aspect-ratio: 1; }
-  .panel { flex: 1; min-width: 260px; max-width: 480px; }
-  table { border-collapse: collapse; width: 100%; font-size: .9rem; }
-  td { padding: 5px 6px; border-bottom: 1px solid #ddd; }
-  tr.move { cursor: pointer; }
-  tr.move:hover { background: #e8e8e4; }
-  .bar { display: flex; height: 12px; width: 120px; border: 1px solid #999; }
-  .bar span:nth-child(1) { background: #fff; }
-  .bar span:nth-child(2) { background: #999; }
-  .bar span:nth-child(3) { background: #333; }
-  button { margin: 8px 6px 0 0; padding: 6px 12px; }
-  #line { font-size: .85rem; margin-top: 8px; min-height: 1.2em; }
-</style>
+<link rel="stylesheet" href="css/board.css">
+<link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<h1>Chess opening trainer: data preview</h1>
-<p class="note">Work in progress. This preview shows all rating bands combined (blitz, rapid and classical, Lichess). Click a move, or play it on the board.</p>
-<div class="wrap">
-  <div id="board"></div>
-  <div class="panel">
-    <div id="src" class="note"></div>
-    <table id="moves"></table>
-    <button id="back">◀ Back</button><button id="reset">Reset</button>
-    <div id="line"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="./">
+      <span class="brand-mark" aria-hidden="true">♞</span>
+      <span class="brand-name">Opening Trainer</span>
+      <span class="badge">beta</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a class="nav-link active" href="./" aria-current="page">Explore</a>
+      <span class="nav-link soon" title="Coming soon">Repertoire <small>soon</small></span>
+      <span class="nav-link soon" title="Coming soon">Drill <small>soon</small></span>
+      <span class="nav-link soon" title="Coming soon">Endgames <small>soon</small></span>
+    </nav>
   </div>
-</div>
-<script type="module">
-import { Chessground } from './vendor/chessground/chessground.min.js';
-import { Chess, SQUARES } from './vendor/chess.js/chess.js';
+</header>
 
-let tree;
-for (const f of ['data/tree.json', 'data/sample-1m.json']) {
-  const r = await fetch(f);
-  if (r.ok) { tree = await r.json(); document.getElementById('src').textContent =
-    `Data: ${tree.meta.games_kept.toLocaleString()} games (${f.includes('sample') ? 'sample' : 'full build'})`; break; }
-}
+<main class="page">
+  <section class="intro">
+    <h1>Explore openings</h1>
+    <p id="intro-sub">What real players at your rating actually play, and how it turns out.</p>
+  </section>
 
-const game = new Chess();
-const epd = () => game.fen().split(' ').slice(0, 4).join(' ');
-const cg = Chessground(document.getElementById('board'), {
-  movable: { free: false, events: { after: (from, to) => play({ from, to, promotion: 'q' }) } },
-});
+  <div class="layout">
+    <section class="board-col">
+      <div class="card board-card">
+        <div class="opening-title">
+          <span class="eco" id="eco">—</span>
+          <h2 id="opening-name">Starting position</h2>
+        </div>
+        <div class="board-wrap"><div id="board" class="cg-wrap-host"></div></div>
+        <div class="controls" role="toolbar" aria-label="Move navigation">
+          <button class="ctl" id="btn-start" title="Start (Home)" aria-label="Go to start">⏮</button>
+          <button class="ctl" id="btn-back" title="Back (←)" aria-label="Back one move">◀</button>
+          <button class="ctl" id="btn-fwd" title="Forward (→)" aria-label="Forward one move">▶</button>
+          <button class="ctl" id="btn-end" title="End (End)" aria-label="Go to last move">⏭</button>
+          <span class="spacer"></span>
+          <button class="ctl wide" id="btn-flip" title="Flip board (F)">⇅ Flip</button>
+        </div>
+        <ol class="history" id="history" aria-label="Moves played"></ol>
+      </div>
+    </section>
 
-function dests() {
-  const d = new Map();
-  for (const s of SQUARES) {
-    const ms = game.moves({ square: s, verbose: true });
-    if (ms.length) d.set(s, ms.map(m => m.to));
-  }
-  return d;
-}
+    <section class="panel-col">
+      <div class="card">
+        <div class="card-head">
+          <h3>Rating range</h3>
+          <span class="hint">Lichess ratings</span>
+        </div>
+        <div class="bands" id="bands" role="group" aria-label="Rating bands"></div>
+        <p class="hint small" id="band-hint">Tap a band, then a second one to make a range.</p>
+        <div class="position-summary" id="summary"></div>
+      </div>
 
-function play(mv) {
-  try { game.move(mv); } catch { }
-  render();
-}
+      <div class="card moves-card">
+        <div class="card-head">
+          <h3>Moves played here</h3>
+          <span class="hint" id="moves-sub"></span>
+        </div>
+        <div class="notice" id="notice" hidden></div>
+        <div class="moves-head" aria-hidden="true">
+          <span>Move</span><span>Played</span><span>Results <em class="k-w">White</em> · <em class="k-d">Draw</em> · <em class="k-b">Black</em></span><span class="num">Games</span>
+        </div>
+        <ul class="moves" id="moves"></ul>
+      </div>
+    </section>
+  </div>
+</main>
 
-function render() {
-  const turn = game.turn() === 'w' ? 'white' : 'black';
-  cg.set({ fen: game.fen(), turnColor: turn, movable: { color: turn, dests: dests() } });
-  const node = tree.pos[epd()] || {};
-  const rows = Object.entries(node).map(([san, c]) => {
-    const w = c.filter((_, i) => i % 3 === 0).reduce((a, b) => a + b, 0);
-    const d = c.filter((_, i) => i % 3 === 1).reduce((a, b) => a + b, 0);
-    const b = c.filter((_, i) => i % 3 === 2).reduce((a, b) => a + b, 0);
-    return { san, n: w + d + b, w, d, b };
-  }).sort((x, y) => y.n - x.n);
-  const total = rows.reduce((a, r) => a + r.n, 0);
-  document.getElementById('moves').innerHTML = rows.length ? rows.map(r => `
-    <tr class="move" data-san="${r.san}"><td><b>${r.san}</b></td><td>${(100 * r.n / total).toFixed(1)}%</td>
-    <td>${r.n.toLocaleString()}</td><td><div class="bar">
-      <span style="width:${100 * r.w / r.n}%"></span><span style="width:${100 * r.d / r.n}%"></span><span style="width:${100 * r.b / r.n}%"></span>
-    </div></td></tr>`).join('') : '<tr><td>Out of book: no data for this position.</td></tr>';
-  document.querySelectorAll('tr.move').forEach(tr => tr.onclick = () => play(tr.dataset.san));
-  document.getElementById('line').textContent = game.history().join(' ');
-}
+<footer class="site-footer">
+  <p id="data-credit">Game data: <a href="https://database.lichess.org/" rel="noopener">Lichess open database</a> (CC0).</p>
+  <p>Board: <a href="https://github.com/lichess-org/chessground" rel="noopener">chessground</a> · Rules: <a href="https://github.com/jhlywa/chess.js" rel="noopener">chess.js</a> · <a href="https://github.com/englovehate1/chess-trainer" rel="noopener">Source code</a> (GPL-3.0)</p>
+</footer>
 
-document.getElementById('back').onclick = () => { game.undo(); render(); };
-document.getElementById('reset').onclick = () => { game.reset(); render(); };
-render();
-</script>
+<script type="module" src="js/app.js"></script>
 </body>
 </html>

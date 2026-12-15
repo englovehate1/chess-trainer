@@ -1,0 +1,32 @@
+/* Warm walnut board theme for chessground (replaces chessground.brown.css). */
+cg-board {
+  background-color: #f0dcc0;
+  /* 2x2 tile, top-left light (a8 / h1 are light squares) */
+  background-image: repeating-conic-gradient(#a8784f 0 25%, #f0dcc0 0 50%);
+  background-size: 25% 25%;
+  border-radius: 4px;
+}
+
+cg-board square.last-move { background-color: rgba(214, 160, 60, 0.42); }
+cg-board square.selected { background-color: rgba(180, 83, 42, 0.45); }
+cg-board square.check {
+  background: radial-gradient(ellipse at center, rgba(220, 40, 20, 1) 0%, rgba(220, 40, 20, .6) 25%, rgba(200, 0, 0, 0) 89%);
+}
+cg-board square.move-dest {
+  background: radial-gradient(rgba(60, 40, 20, 0.32) 21%, rgba(0, 0, 0, 0) 23%);
+}
+cg-board square.oc.move-dest {
+  background: radial-gradient(transparent 0%, transparent 79%, rgba(60, 40, 20, 0.32) 80%);
+}
+cg-board square.move-dest:hover { background: rgba(180, 83, 42, 0.3); }
+
+/* Coordinates */
+.cg-wrap coords { font-family: system-ui, sans-serif; font-weight: 600; font-size: 10px; }
+.cg-wrap coords.ranks coord:nth-child(odd),
+.cg-wrap coords.files coord:nth-child(even) { color: #f0dcc0; }
+.cg-wrap coords.ranks coord:nth-child(even),
+.cg-wrap coords.files coord:nth-child(odd) { color: #8a5f3c; }
+.cg-wrap.orientation-black coords.ranks coord:nth-child(odd),
+.cg-wrap.orientation-black coords.files coord:nth-child(even) { color: #8a5f3c; }
+.cg-wrap.orientation-black coords.ranks coord:nth-child(even),
+.cg-wrap.orientation-black coords.files coord:nth-child(odd) { color: #f0dcc0; }
