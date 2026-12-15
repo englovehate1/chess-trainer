@@ -25,6 +25,24 @@
       <span class="nav-link soon" title="Coming soon">Drill <small>soon</small></span>
       <span class="nav-link soon" title="Coming soon">Endgames <small>soon</small></span>
     </nav>
+    <div class="rating-menu">
+      <button class="rating-pill" id="rating-pill" aria-haspopup="dialog" aria-expanded="false" aria-controls="rating-pop">
+        <span class="rp-label">Rating</span>
+        <span class="rp-value" id="rating-value">1200–1800</span>
+        <span class="rp-caret" aria-hidden="true">▾</span>
+      </button>
+      <div class="rating-pop" id="rating-pop" role="dialog" aria-label="Your rating" hidden>
+        <p class="pop-welcome" id="pop-welcome" hidden>Welcome! Pick your rating so the moves match players at your level. You can change it any time up here.</p>
+        <div class="pop-head">
+          <strong>Your rating</strong>
+          <span class="hint">Lichess ratings</span>
+        </div>
+        <div class="bands" id="bands" role="group" aria-label="Rating bands"></div>
+        <p class="hint small" id="band-hint"></p>
+        <p class="hint small pop-note">Play on Chess.com? Its ratings run lower: Lichess 1500 is roughly Chess.com 1100–1300.<br>Games: blitz, rapid and classical (no bullet).</p>
+        <button class="pop-done" id="pop-done">Done</button>
+      </div>
+    </div>
   </div>
 </header>
 
@@ -55,21 +73,12 @@
     </section>
 
     <section class="panel-col">
-      <div class="card">
-        <div class="card-head">
-          <h3>Rating range</h3>
-          <span class="hint">Lichess ratings</span>
-        </div>
-        <div class="bands" id="bands" role="group" aria-label="Rating bands"></div>
-        <p class="hint small" id="band-hint">Tap a band, then a second one to make a range.</p>
-        <div class="position-summary" id="summary"></div>
-      </div>
-
       <div class="card moves-card">
         <div class="card-head">
           <h3>Moves played here</h3>
           <span class="hint" id="moves-sub"></span>
         </div>
+        <div class="position-summary" id="summary"></div>
         <div class="notice" id="notice" hidden></div>
         <div class="moves-head" aria-hidden="true">
           <span>Move</span><span>Played</span><span>Results <em class="k-w">White</em> · <em class="k-d">Draw</em> · <em class="k-b">Black</em></span><span class="num">Games</span>

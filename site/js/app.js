@@ -5,6 +5,7 @@ import * as data from './data.js';
 const MIN_GAMES = 30;          // below this in the chosen range, widen the range
 const STORE = 'ot.range';
 const $ = id => document.getElementById(id);
+let firstVisit = false; // set by loadRange() when no rating has been saved yet
 
 const state = {
   line: [],        // SAN moves of the current line (may run past the cursor)
@@ -21,7 +22,8 @@ function loadRange() {
     const r = JSON.parse(localStorage.getItem(STORE));
     if (Array.isArray(r) && r.length === 2) return r;
   } catch { }
-  return [2, 4]; // 1200-1800
+  firstVisit = true;
+  return [2, 4]; // 1200-1800 until the user picks
 }
 
 // ---------- helpers ----------
@@ -147,9 +149,27 @@ function renderBands() {
   $('bands').innerHTML = data.getMeta().bands.map((b, i) =>
     `<button class="band${i >= lo && i <= hi ? ' on' : ''}" data-band="${i}" aria-pressed="${i >= lo && i <= hi}">${b.replace('-', '–')}</button>`).join('');
   $('band-hint').textContent = state.pick !== null
-    ? 'Now tap a second band to make a range, or tap the same one again.'
-    : `Showing ${bandLabel(lo, hi)}. Tap a band, then a second one to make a range.`;
+    ? 'Now tap a second band to make a range, or tap the same one again for just that band.'
+    : `Showing ${bandLabel(lo, hi)}. Tap your band, then a second one to make a range (a range gives more games per position).`;
+  $('rating-value').textContent = bandLabel(lo, hi);
 }
+
+// ---------- rating popover ----------
+function openRating(open) {
+  $('rating-pop').hidden = !open;
+  $('rating-pill').setAttribute('aria-expanded', String(open));
+  if (!open) {
+    state.pick = null;
+    $('pop-welcome').hidden = true;
+    localStorage.setItem(STORE, JSON.stringify(state.range));
+    renderBands();
+  }
+}
+$('rating-pill').addEventListener('click', e => { e.stopPropagation(); openRating($('rating-pop').hidden); });
+$('pop-done').addEventListener('click', () => openRating(false));
+document.addEventListener('click', e => {
+  if (!$('rating-pop').hidden && !e.target.closest('.rating-menu')) openRating(false);
+});
 
 function rangeFor(counts) {
   // Widen the range one band at a time until there are enough games.
@@ -258,6 +278,7 @@ $('history').addEventListener('click', e => {
 $('bands').addEventListener('click', e => {
   const b = e.target.closest('.band');
   if (!b) return;
+  e.stopPropagation(); // the buttons are re-rendered, so don't let the outside-click check see a detached target
   const i = +b.dataset.band;
   if (state.pick === null) { state.range = [i, i]; state.pick = i; }
   else { state.range = [Math.min(i, state.pick), Math.max(i, state.pick)]; state.pick = null; }
@@ -270,6 +291,7 @@ $('btn-fwd').onclick = () => go(state.cursor + 1);
 $('btn-end').onclick = () => go(state.line.length);
 $('btn-flip').onclick = () => { state.orientation = state.orientation === 'white' ? 'black' : 'white'; render(); };
 document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !$('rating-pop').hidden) { openRating(false); return; }
   if (e.target.closest('input, textarea')) return;
   if (e.key === 'ArrowLeft') go(state.cursor - 1);
   else if (e.key === 'ArrowRight') go(state.cursor + 1);
@@ -293,6 +315,7 @@ document.addEventListener('keydown', e => {
     for (const san of fromUrl) { try { g.move(san); state.line.push(san); } catch { break; } }
     state.cursor = state.line.length;
     render();
+    if (firstVisit) { $('pop-welcome').hidden = false; openRating(true); }
   } catch (err) {
     $('moves').innerHTML = `<li class="empty-state"><strong>Data not available</strong>${esc(String(err.message || err))}</li>`;
   }
