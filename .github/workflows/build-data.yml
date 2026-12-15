@@ -107,6 +107,7 @@ jobs:
           ls -l partials
           python pipeline/merge_trees.py "partials/*.json.gz" \
             --min-games "$MIN_GAMES" --openings-dir openings --out-dir out/data
+          python pipeline/make_openings.py --openings-dir openings --data-dir out/data --out out/data/openings.json
           cat out/data/meta.json
           du -sh out/data
           tar czf data.tar.gz -C out data

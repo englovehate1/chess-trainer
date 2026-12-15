@@ -343,7 +343,9 @@ let openings = null, results = [], sel = -1;
 const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/['’]/g, '');
 async function loadOpenings() {
   if (!openings) {
-    const r = await fetch('openings.json');
+    // data/openings.json comes with each data build; openings.json is the fallback copy in the repo.
+    let r = await fetch('data/openings.json');
+    if (!r.ok) r = await fetch('openings.json');
     openings = r.ok ? (await r.json()).map(o => ({ eco: o[0], name: o[1], moves: o[2], games: o[3], key: norm(o[0] + ' ' + o[1]) })) : [];
   }
   return openings;
