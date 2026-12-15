@@ -1,0 +1,33 @@
+{
+  "id": "scotch",
+  "name": "Scotch Game",
+  "side": "white",
+  "roots": ["e4 e5 Nf3 Nc6 d4"],
+  "concept": "White opens the centre straight away with d4. After 3...exd4 4.Nxd4, White has a free hand in the centre and quick development, with far less theory than the Ruy Lopez. Black's main replies are 4...Nf6 and 4...Bc5, both hitting back immediately.",
+  "plans": {
+    "white": [
+      "Develop fast (Nc3, Be3/Bc4, Qd2) and use the open centre.",
+      "In the Mieses lines (Nxc6 and e5), gain space and leave Black with the doubled c-pawns.",
+      "Castle on either side depending on where Black's pieces go."
+    ],
+    "black": [
+      "Hit the d4 knight and e4 pawn quickly with ...Nf6 or ...Bc5 and ...Qf6.",
+      "Free the game with ...d5 when possible.",
+      "Don't swap on d4 too early: Nxd4 Qxd4 centralises White's queen with tempo."
+    ]
+  },
+  "notes": [
+    {"line": "e4 e5 Nf3 Nc6 d4", "text": "The Scotch: White challenges e5 at once. Black almost always takes, ...exd4."},
+    {"line": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4", "text": "Open centre. Black chooses between 4...Nf6 (hitting e4) and 4...Bc5 (hitting the knight)."},
+    {"line": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6", "text": "Main line: Nxc6 bxc6 e5 Qe7 Qe2 Nd5 c4 (the Mieses). White gains space; Black gets piece play against the e5 pawn. Nc3 is a calmer alternative."},
+    {"line": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5", "text": "Classical: the bishop hits d4. Be3 Qf6 c3 Nge7 is the main line, or Nxc6 Qf6 and Nb3 for simpler play."},
+    {"line": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Qh4", "text": "Steinitz Variation: Black grabs at e4 early. Nc3 or Nb5 lets White use the extra development."},
+    {"line": "e4 e5 Nf3 Nc6 d4 exd4 Bc4", "text": "Scotch Gambit: White delays retaking d4 to develop fast. After ...Nf6 e5 or ...Bc5 the play gets sharp."},
+    {"line": "e4 e5 Nf3 Nc6 d4 exd4 c3", "text": "Göring Gambit: White offers a pawn (or two) for a big lead in development. ...d5 returns the material and equalises."}
+  ],
+  "traps": [
+    {"name": "The 4.Ng5 trick", "line": "e4 e5 Nf3 Nc6 d4 exd4 Ng5 h6 Nxf7 Kxf7 Bc4+ Ke8 Qh5+ Ke7 Qf7+ Kd6", "text": "4.Ng5 looks odd, but it eyes f7. Chasing it with ...h6? lets Nxf7! Kxf7 Bc4+ drive the king out. After ...Ke8 the king is hunted into the middle of the board: below 1600, White wins 97% of games from here. Against Ng5, calm moves such as ...Ne5 keep f7 covered."},
+    {"name": "Propping up e5 with ...f6", "line": "e4 e5 Nf3 Nc6 d4 f6 dxe5 Nxe5 Nxe5 fxe5 Qh5+ g6 Qxe5+", "text": "Defending e5 with ...f6 weakens the e8–h5 diagonal: after the swaps, Qh5+ and Qxe5+ win a pawn with check and wreck Black's king."}
+  ],
+  "aim": "White aims for a lead in development and space: pieces on c3, e3 and d2, sometimes long castling, and the e5 push in the Mieses lines. Black wants to free the game with ...d5 and use active pieces against White's centre."
+}

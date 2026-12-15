@@ -1,0 +1,34 @@
+{
+  "id": "queens-gambit",
+  "name": "Queen's Gambit",
+  "side": "white",
+  "roots": ["d4 d5 c4"],
+  "concept": "White offers the c-pawn to pull Black's d5 pawn away from the centre, aiming to dominate it with e4 later. It isn't a real gambit: if Black takes, White wins the pawn back easily. Black's main answers are 2...e6 (Queen's Gambit Declined), 2...c6 (the Slav) and 2...dxc4 (Queen's Gambit Accepted).",
+  "plans": {
+    "white": [
+      "Develop with Nc3, Nf3, Bg5 or Bf4, e3, then aim for e4 or pressure on d5.",
+      "Against ...dxc4, regain the pawn with e3 and Bxc4, or grab the centre with e4.",
+      "In the Exchange structure (cxd5 exd5), play the minority attack: b4–b5 to leave Black with a weak c-pawn."
+    ],
+    "black": [
+      "Hold d5 (...e6 or ...c6), then free the game with ...c5 or ...e5.",
+      "Find a good square for the c8 bishop. It's the classic problem piece in these lines.",
+      "In the Accepted, don't try to keep the pawn with ...b5; develop and hit back with ...c5."
+    ]
+  },
+  "notes": [
+    {"line": "d4 d5 c4", "text": "The Queen's Gambit: c4 attacks d5 from the side. If d5 goes, White can build a full centre with e4."},
+    {"line": "d4 d5 c4 dxc4", "text": "Accepted. Black gives up the centre for now and plans to hit back with ...c5 or ...e5. White regains the pawn with e3 and Bxc4, or plays e4 at once."},
+    {"line": "d4 d5 c4 dxc4 e4", "text": "Central Variation: White takes the centre immediately; Black hits back with ...e5, ...Nf6 or ...c5."},
+    {"line": "d4 d5 c4 e6", "text": "Declined: rock-solid, but it shuts in the c8 bishop. See the Queen's Gambit Declined notes for Black's side."},
+    {"line": "d4 d5 c4 c6", "text": "The Slav: holds d5 without blocking the c8 bishop. Main line Nf3 Nf6 Nc3 dxc4 a4 Bf5. Black takes on c4 and develops the bishop actively."},
+    {"line": "d4 d5 c4 e5", "text": "Albin Countergambit: dxe5 d4 gives Black an annoying pawn on d4. Nf3 and g3 is the calm way to handle it; watch for the Lasker trap."},
+    {"line": "d4 d5 c4 Nc6", "text": "Chigorin Defence: Black gives up the centre for fast piece play. Nf3 and Nc3, or cxd5 Qxd5 e3, keep White's edge."},
+    {"line": "d4 d5 c4 Bf5", "text": "Baltic Defence: develops the bishop at once but leaves b7 weak. cxd5 and Qb3 is a common way to exploit it."}
+  ],
+  "traps": [
+    {"name": "Holding the pawn with ...b5", "line": "d4 d5 c4 dxc4 e3 b5 a4 c6 axb5 cxb5 Qf3", "text": "Trying to keep the c4 pawn with ...b5 and ...c6 backfires: after the swaps, Qf3 hits the rook on a8 down the long diagonal. Black scores about 24% below 1600 once the b-pawns come off."},
+    {"name": "Lasker trap", "line": "d4 d5 c4 e5 dxe5 d4 e3 Bb4+ Bd2 dxe3 Bxb4 exf2+ Ke2 fxg1=N+", "text": "In the Albin, e3? lets Black's pawn go all the way: ...exf2+ and the underpromotion ...fxg1=N+ wins material. Against the Albin, play Nf3, not e3."}
+  ],
+  "aim": "White wants the e4 break, pressure on d5, and in the Exchange structure the minority attack. Black wants to free the position with ...c5 or ...e5 and activate the light-squared bishop."
+}

@@ -1,0 +1,32 @@
+{
+  "id": "qgd",
+  "name": "Queen's Gambit Declined",
+  "side": "black",
+  "roots": ["d4 d5 c4 e6"],
+  "concept": "Black holds d5 with ...e6. It's one of the most solid defences in chess. The cost is that the c8 bishop is shut in behind the e6 pawn, so Black's long-term job is to free the position with ...c5, ...e5 or ...dxc4 followed by ...c5, or to develop the bishop via ...b6 and ...Bb7.",
+  "plans": {
+    "white": [
+      "Pressure d5 with Nc3, Bg5 and Nf3, often with cxd5 to fix the structure.",
+      "In the Exchange structure, run the minority attack: b4–b5 to leave Black a weak c-pawn.",
+      "Push e4 if Black gives up the centre."
+    ],
+    "black": [
+      "Develop ...Nf6, ...Be7, ...O-O and ...Nbd7, then free the game with ...c5 or ...dxc4 and ...c5.",
+      "Solve the c8 bishop: ...b6 and ...Bb7 (the Tartakower), or ...Bf5 after exchanges.",
+      "Against the minority attack, look for kingside play: ...Ne4, ...f5 and ...Bd6."
+    ]
+  },
+  "notes": [
+    {"line": "d4 d5 c4 e6", "text": "Queen's Gambit Declined: d5 is firmly held. Black's main future problem is the c8 bishop."},
+    {"line": "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7", "text": "Orthodox setup. Typical continuation: e3 O-O Nf3 h6 Bh4 b6 (Tartakower), or ...Nbd7 and ...c6 for the classical defence."},
+    {"line": "d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5", "text": "Exchange Variation: the Carlsbad structure. White's plan is the minority attack (b4–b5); Black aims for kingside play and good squares on e4 and f5."},
+    {"line": "d4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7", "text": "Sets the Elephant trap. If White grabs d5 with cxd5 exd5 Nxd5??, then ...Nxd5! Bxd8 Bb4+ wins a piece."},
+    {"line": "d4 d5 c4 e6 Nc3 c5", "text": "Tarrasch Defence: free piece play at the cost of an isolated d-pawn after cxd5 exd5. Active, but Black must play energetically."},
+    {"line": "d4 d5 c4 e6 Nf3 Nf6 g3", "text": "The Catalan: White fianchettoes the bishop against b7 and d5. ...dxc4 (aiming for ...c5 or ...b5) or ...Be7 with ...c6 are the main answers."},
+    {"line": "d4 d5 c4 e6 Nc3 Nf6 Bf4", "text": "The modern Bf4 line. Black typically plays ...Be7 or ...c5 and ...Nc6; the bishop on f4 adds pressure on c7."}
+  ],
+  "traps": [
+    {"name": "Elephant trap", "line": "d4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7 cxd5 exd5 Nxd5 Nxd5 Bxd8 Bb4+ Qd2 Bxd2+ Kxd2 Kxd8", "text": "The knight on d5 looks unprotected, but taking it loses a piece: after ...Nxd5! Bxd8, the check ...Bb4+ wins back the queen, and Black comes out a piece up."}
+  ],
+  "aim": "Black wants to complete development, free the position with ...c5 or ...e5, and swap pieces to reach a solid middlegame or endgame. White wants lasting pressure: the minority attack, the e4 break, or an initiative on the kingside."
+}

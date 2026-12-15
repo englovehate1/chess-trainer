@@ -70,20 +70,40 @@
           <span class="eco" id="eco">—</span>
           <h2 id="opening-name">Starting position</h2>
         </div>
-        <div class="board-wrap"><div id="board" class="cg-wrap-host"></div></div>
+        <div class="board-row">
+          <div class="evalbar" id="evalbar" hidden aria-label="Engine evaluation">
+            <div class="eb-fill" id="eb-fill"></div>
+            <span class="eb-label" id="eb-label">0.0</span>
+          </div>
+          <div class="board-wrap"><div id="board" class="cg-wrap-host"></div></div>
+        </div>
         <div class="controls" role="toolbar" aria-label="Move navigation">
           <button class="ctl" id="btn-start" title="Start (Home)" aria-label="Go to start">⏮</button>
           <button class="ctl" id="btn-back" title="Back (←)" aria-label="Back one move">◀</button>
           <button class="ctl" id="btn-fwd" title="Forward (→)" aria-label="Forward one move">▶</button>
           <button class="ctl" id="btn-end" title="End (End)" aria-label="Go to last move">⏭</button>
           <span class="spacer"></span>
+          <button class="ctl wide toggle" id="btn-eval" title="Engine evaluation bar (E)" aria-pressed="false">Eval</button>
           <button class="ctl wide" id="btn-flip" title="Flip board (F)">⇅ Flip</button>
         </div>
+        <p class="engine-line" id="engine-line" hidden></p>
         <ol class="history" id="history" aria-label="Moves played"></ol>
       </div>
     </section>
 
     <section class="panel-col">
+      <div class="card guide-card" id="guide" hidden>
+        <div class="card-head">
+          <h3 id="g-title">Notes</h3>
+          <span class="hint" id="g-side"></span>
+        </div>
+        <div class="g-note" id="g-note"></div>
+        <div class="g-trap" id="g-trap" hidden></div>
+        <details class="g-about" id="g-about">
+          <summary id="g-about-sum">About this opening</summary>
+          <div id="g-about-body"></div>
+        </details>
+      </div>
       <div class="card moves-card">
         <div class="card-head">
           <h3>Moves played here</h3>

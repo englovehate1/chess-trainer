@@ -1,0 +1,29 @@
+{
+  "id": "pirc",
+  "name": "Pirc Defence",
+  "side": "black",
+  "roots": ["e4 d6 d4 Nf6 Nc3 g6"],
+  "concept": "A hypermodern defence: Black lets White build a big centre, then fianchettoes the bishop to g7, castles and attacks the centre with ...e5 or ...c5. It's flexible and unbalanced, but Black has to know how to meet aggressive setups like the Austrian Attack (f4) and the 150 Attack (Be3, Qd2).",
+  "plans": {
+    "white": [
+      "Austrian Attack: f4, Nf3, then the e5 push to drive the f6 knight away.",
+      "150 Attack: Be3, Qd2, Bh6 to swap the g7 bishop, then h4–h5 against the castled king.",
+      "Classical: Nf3 and Be2, castling short for a calm space advantage."
+    ],
+    "black": [
+      "Fianchetto (...Bg7), castle, then strike with ...e5 or ...c5.",
+      "Against f4/e5, counter quickly with ...c5 or ...Nfd7 and ...c5.",
+      "Against the 150 Attack, play on the queenside with ...c6, ...b5 or ...Nbd7 and ...e5."
+    ]
+  },
+  "notes": [
+    {"line": "e4 d6 d4 Nf6 Nc3 g6", "text": "The Pirc. ...Bg7 and ...O-O come next, then ...e5 or ...c5. White picks the setup: f4, Be3 with Qd2, Nf3, or Bg5."},
+    {"line": "e4 d6 d4 Nf6 Nc3 g6 f4", "text": "Austrian Attack: White threatens e5. ...Bg7 Nf3 and then ...O-O or ...c5. Black must hit back before White's centre rolls forward."},
+    {"line": "e4 d6 d4 Nf6 Nc3 g6 f4 Bg7 Nf3 O-O", "text": "Main line of the Austrian. White usually plays Bd3 or e5. ...c5 and ...Na6 ideas give Black counterplay."},
+    {"line": "e4 d6 d4 Nf6 Nc3 g6 Be3", "text": "The 150 Attack setup: Qd2, Bh6 and h4–h5. Black replies with ...c6 and ...b5, or ...Ng4 to hit the bishop."},
+    {"line": "e4 d6 d4 Nf6 Nc3 g6 Nf3", "text": "Classical: Be2 and O-O. Calm and solid. Black plays ...Bg7, ...O-O, then ...c6, ...Bg4 or ...e5."},
+    {"line": "e4 d6 d4 Nf6 Nc3 g6 Bg5", "text": "Byrne Variation: develops the bishop actively. ...Bg7 Qd2 h6 is a common way to question it."}
+  ],
+  "traps": [],
+  "aim": "Black wants to break White's centre with ...e5 or ...c5 and use the long-diagonal bishop on g7. If White over-extends, the centre becomes a target. White wants to use the extra space, either for a direct kingside attack (150, Austrian) or a lasting squeeze."
+}

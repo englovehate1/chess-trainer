@@ -1,6 +1,8 @@
 import { Chessground } from '../vendor/chessground/chessground.min.js';
 import { Chess, SQUARES } from '../vendor/chess.js/chess.js';
 import * as data from './data.js';
+import * as engine from './engine.js';
+import * as curated from './curated.js';
 
 const MIN_GAMES = 30;          // below this in the chosen range, widen the range
 const STORE = 'ot.range';
@@ -15,6 +17,7 @@ const state = {
   orientation: 'white',
   hover: null,
   token: 0,
+  evalOn: localStorage.getItem('ot.eval') === '1',
 };
 
 function loadRange() {
@@ -66,8 +69,8 @@ const cg = Chessground($('board'), {
   drawable: {
     enabled: false,
     brushes: {
-      top: { key: 't', color: '#b4532a', opacity: 0.85, lineWidth: 10 },
-      alt: { key: 'a', color: '#b4532a', opacity: 0.45, lineWidth: 10 },
+      top: { key: 't', color: '#1f8a80', opacity: 0.85, lineWidth: 10 },
+      alt: { key: 'a', color: '#1f8a80', opacity: 0.45, lineWidth: 10 },
       hover: { key: 'h', color: '#2c241c', opacity: 0.75, lineWidth: 12 },
     },
   },
@@ -116,6 +119,8 @@ async function render() {
   renderHistory();
   renderBands();
   updateUrl();
+  renderEval(g);
+  renderGuide();
   $('btn-start').disabled = $('btn-back').disabled = state.cursor === 0;
   $('btn-fwd').disabled = $('btn-end').disabled = state.cursor >= state.line.length;
 
@@ -126,6 +131,103 @@ async function render() {
   renderOpeningName();
   renderMoves(g, counts);
 }
+
+// ---------- evaluation bar ----------
+function renderEval(g) {
+  const bar = $('evalbar'), line = $('engine-line');
+  $('btn-eval').setAttribute('aria-pressed', String(state.evalOn));
+  bar.hidden = line.hidden = !state.evalOn;
+  bar.classList.toggle('flipped', state.orientation === 'black');
+  if (!state.evalOn) { engine.stop(); return; }
+  const fen = g.fen();
+  line.textContent = 'Stockfish is thinking…';
+  engine.analyse(fen, ev => {
+    if (ev.fen !== gameAt(state.cursor).fen()) return; // stale
+    const share = engine.whiteShare(ev);
+    $('eb-fill').style.height = share + '%';
+    $('eb-label').textContent = engine.label(ev);
+    bar.classList.toggle('black-ahead', share < 50);
+    let best = '';
+    if (ev.best) {
+      try {
+        const mv = new Chess(fen).move({ from: ev.best.slice(0, 2), to: ev.best.slice(2, 4), promotion: ev.best[4] || 'q' });
+        best = ` · best move <b>${esc(mv.san)}</b>`;
+      } catch { }
+    }
+    const who = ev.mate !== null ? (ev.mate > 0 ? 'White mates' : 'Black mates') + ` in ${Math.abs(ev.mate)}`
+      : Math.abs(ev.cp) < 30 ? 'roughly equal' : (ev.cp > 0 ? 'White' : 'Black') + ' is better';
+    line.innerHTML = `<b>${engine.label(ev)}</b> (${who})${best} · Stockfish 19 lite, depth ${ev.depth}`;
+  });
+}
+
+// ---------- curated notes ----------
+let guideFor = null; // id of the opening whose "About" section is rendered
+function lineEpds() {
+  const g = new Chess(), out = [epdOf(g)];
+  for (let i = 0; i < state.cursor; i++) { g.move(state.line[i]); out.push(epdOf(g)); }
+  return out;
+}
+function renderGuide() {
+  const card = $('guide');
+  const epds = lineEpds(), here = epds[epds.length - 1];
+  const op = curated.active(epds);
+  const note = curated.noteFor(here, op);
+  if (!op && !note) { card.hidden = true; return; }
+  card.hidden = false;
+  const shown = op || note.opening;
+  $('g-title').textContent = shown.name;
+  $('g-side').textContent = shown.side === 'white' ? 'An opening for White' : 'A defence for Black';
+  $('g-note').innerHTML = note ? `<p>${esc(note.text)}</p>`
+    : '<p class="g-none">No note for this exact position. The opening guide below covers the plans.</p>';
+
+  // Flag a trap when the current position is on its line, past the opening's root
+  // and within about four moves each of the end.
+  let trapHtml = '';
+  const rootPly = Math.max(0, ...[...shown.rootEpds.values()].filter(p => p < epds.length && shown.rootEpds.get(epds[p]) === p));
+  for (const t of shown.traps || []) {
+    const i = t.epds.lastIndexOf(here);
+    if (i < 0 || i < t.epds.length - 9 || i < rootPly + 2) continue;
+    const done = i === t.epds.length - 1;
+    trapHtml = `<strong>${done ? 'Trap' : 'Trap nearby'}: ${esc(t.name)}.</strong> ${esc(t.text)}` +
+      (done ? '' : ` <button class="g-btn" data-trap="${shown.traps.indexOf(t)}">Show it</button>`);
+    break;
+  }
+  $('g-trap').hidden = !trapHtml;
+  $('g-trap').innerHTML = trapHtml;
+
+  if (guideFor !== shown.id) {
+    guideFor = shown.id;
+    $('g-about-sum').textContent = `About the ${shown.name}: idea, plans and traps`;
+    const li = a => a.map(x => `<li>${esc(x)}</li>`).join('');
+    $('g-about-body').innerHTML = `
+      <h4>The idea</h4><p>${esc(shown.concept)}</p>
+      <div class="g-plans">
+        <div><h4>White's plans</h4><ul>${li(shown.plans.white)}</ul></div>
+        <div><h4>Black's plans</h4><ul>${li(shown.plans.black)}</ul></div>
+      </div>
+      <h4>What to aim for after the opening</h4><p>${esc(shown.aim)}</p>
+      ${shown.traps.length ? `<h4>Traps to know</h4>` + shown.traps.map((t, i) => `
+        <div class="g-trap-item"><strong>${esc(t.name)}</strong>
+          <span class="moves-text">${esc(moveText(t.line))}</span>
+          <p>${esc(t.text)}</p>
+          <button class="g-btn" data-trap="${i}">Show it on the board</button></div>`).join('') : ''}`;
+  }
+}
+$('guide').addEventListener('click', e => {
+  const b = e.target.closest('[data-trap]');
+  if (!b) return;
+  const op = curated.all().find(o => o.id === guideFor);
+  const t = op && op.traps[+b.dataset.trap];
+  if (!t) return;
+  // Load the whole trap line, then sit at the point where it leaves normal play,
+  // so ▶ / → steps through it.
+  const moves = t.line.split(' ');
+  const start = Math.max(0, ...op.roots.filter(r => (t.line + ' ').startsWith(r + ' ')).map(r => r.split(' ').length));
+  state.line = moves;
+  state.cursor = Math.min(start, moves.length);
+  render();
+  if (innerWidth <= 900) document.querySelector('.board-card').scrollIntoView({ behavior: 'smooth' });
+});
 
 function renderOpeningName() {
   let found = null;
@@ -213,7 +315,7 @@ function renderMoves(g, counts) {
     const child = new Chess(g.fen());
     const mv = child.move(san);
     const nm = data.nameOf(epdOf(child));
-    rows.push({ san, t, from: mv.from, to: mv.to, name: shortName(nm, curName), epd: epdOf(child) });
+    rows.push({ san, t, from: mv.from, to: mv.to, name: shortName(nm, curName), epd: epdOf(child), note: !!curated.noteFor(epdOf(child)) });
   }
   rows.sort((a, b) => b.t.n - a.t.n);
   const total = rows.reduce((s, r) => s + r.t.n, 0);
@@ -241,7 +343,7 @@ function renderMoves(g, counts) {
 
   list.innerHTML = rows.map((r, i) => `
     <li class="move" tabindex="0" data-i="${i}">
-      <span class="who"><span class="san">${esc(r.san)}${r.pop || r.best ? `<span class="tags">${r.pop ? '<span class="tag pop" title="Played most often at this rating">Most played</span>' : ''}${r.best ? `<span class="tag best" title="Best score for ${white ? 'White' : 'Black'} at this rating (moves played in at least 3% of games)">Best results</span>` : ''}</span>` : ''}</span>${r.name ? `<span class="name" title="${esc(r.name)}">${esc(r.name)}</span>` : ''}</span>
+      <span class="who"><span class="san">${esc(r.san)}${r.pop || r.best || r.note ? `<span class="tags">${r.note ? '<span class="tag note" title="There is a note on this move">Note</span>' : ''}${r.pop ? '<span class="tag pop" title="Played most often at this rating">Most played</span>' : ''}${r.best ? `<span class="tag best" title="Best score for ${white ? 'White' : 'Black'} at this rating (moves played in at least 3% of games)">Best results</span>` : ''}</span>` : ''}</span>${r.name ? `<span class="name" title="${esc(r.name)}">${esc(r.name)}</span>` : ''}</span>
       <span class="pl"><span class="played">${pct(r.t.n, total).toFixed(pct(r.t.n, total) < 10 ? 1 : 0)}%</span>
         <span class="share"><i style="width:${pct(r.t.n, rows[0].t.n)}%"></i></span>
         <span class="games">${fmtCount(r.t.n)} games</span></span>
@@ -300,6 +402,11 @@ $('btn-start').onclick = () => go(0);
 $('btn-back').onclick = () => go(state.cursor - 1);
 $('btn-fwd').onclick = () => go(state.cursor + 1);
 $('btn-end').onclick = () => go(state.line.length);
+$('btn-eval').onclick = () => {
+  state.evalOn = !state.evalOn;
+  localStorage.setItem('ot.eval', state.evalOn ? '1' : '0');
+  renderEval(gameAt(state.cursor));
+};
 $('btn-flip').onclick = () => { state.orientation = state.orientation === 'white' ? 'black' : 'white'; render(); };
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !$('rating-pop').hidden) { openRating(false); return; }
@@ -309,24 +416,30 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Home') go(0);
   else if (e.key === 'End') go(state.line.length);
   else if (e.key === 'f') $('btn-flip').click();
+  else if (e.key === 'e') $('btn-eval').click();
   else return;
   e.preventDefault();
 });
 
 // ---------- opening finder ----------
-const QUICK = [
-  ['Italian Game', 'e4 e5 Nf3 Nc6 Bc4', true],
-  ['Ruy Lopez', 'e4 e5 Nf3 Nc6 Bb5', true],
-  ['Caro-Kann', 'e4 c6', true],
-  ['Sicilian Najdorf', 'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6', true],
+const QUICK = [ // the curated openings (with notes)
+  ['Italian', 'e4 e5 Nf3 Nc6 Bc4'],
+  ['Ruy Lopez', 'e4 e5 Nf3 Nc6 Bb5'],
+  ['Scotch', 'e4 e5 Nf3 Nc6 d4'],
+  ['Vienna', 'e4 e5 Nc3'],
+  ["King's Gambit", 'e4 e5 f4'],
+  ["Queen's Gambit", 'd4 d5 c4'],
+  ['London', 'd4 d5 Bf4'],
+  ['Sicilian Najdorf', 'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6'],
+  ['Caro-Kann', 'e4 c6'],
   ['French', 'e4 e6'],
   ['Scandinavian', 'e4 d5'],
-  ["Queen's Gambit", 'd4 d5 c4'],
-  ['London System', 'd4 d5 Bf4'],
+  ['Pirc', 'e4 d6 d4 Nf6 Nc3 g6'],
+  ['QGD', 'd4 d5 c4 e6'],
   ["King's Indian", 'd4 Nf6 c4 g6 Nc3 Bg7 e4 d6'],
 ];
-$('quick').innerHTML = '<span class="hint">Popular:</span>' + QUICK.map(([n, m, f], i) =>
-  `<button class="chip${f ? ' featured' : ''}" data-q="${i}" title="${m}">${esc(n)}</button>`).join('');
+$('quick').innerHTML = '<span class="hint">With notes:</span>' + QUICK.map(([n, m], i) =>
+  `<button class="chip featured" data-q="${i}" title="${esc(moveText(m))}">${esc(n)}</button>`).join('');
 $('quick').addEventListener('click', e => {
   const b = e.target.closest('.chip');
   if (b) loadLine(QUICK[+b.dataset.q][1]);
@@ -398,18 +511,24 @@ $('search').addEventListener('blur', () => setTimeout(() => { $('search-results'
 // ---------- start ----------
 (async () => {
   try {
-    const meta = await data.init();
+    const [meta] = await Promise.all([data.init(), curated.load().catch(() => [])]);
     const months = meta.months.length > 1 ? `${meta.months[0]} to ${meta.months[meta.months.length - 1]}` : meta.months[0];
     $('intro-sub').textContent = `What real players at your rating actually play, and how it turns out. Based on ${fmtCount(meta.games_kept)} rated blitz, rapid and classical games on Lichess.`;
     $('data-credit').innerHTML = `Game data: <a href="https://database.lichess.org/" rel="noopener">Lichess open database</a> (CC0), ${months}, ${meta.games_kept.toLocaleString()} games · updated ${meta.built}.`;
-    // Restore a line from the URL (#e4,e5,Nf3)
-    const fromUrl = decodeURIComponent(location.hash.slice(1)).split(',').filter(Boolean);
-    const g = new Chess();
-    for (const san of fromUrl) { try { g.move(san); state.line.push(san); } catch { break; } }
+    // Restore a line from the URL (#e4,e5,Nf3), on load and when the hash is edited by hand.
+    const fromUrl = () => {
+      const g = new Chess(), line = [];
+      for (const san of decodeURIComponent(location.hash.slice(1)).split(',').filter(Boolean)) {
+        try { g.move(san); line.push(san); } catch { break; }
+      }
+      return line;
+    };
+    state.line = fromUrl();
     state.cursor = state.line.length;
     cg.set({ animation: { enabled: false } }); // don't animate from the start position on load
     render();
     cg.set({ animation: { enabled: true } });
+    addEventListener('hashchange', () => { state.line = fromUrl(); state.cursor = state.line.length; render(); });
     if (firstVisit) { $('pop-welcome').hidden = false; openRating(true); }
   } catch (err) {
     $('moves').innerHTML = `<li class="empty-state"><strong>Data not available</strong>${esc(String(err.message || err))}</li>`;

@@ -1,0 +1,30 @@
+{
+  "id": "kings-indian",
+  "name": "King's Indian Defence",
+  "side": "black",
+  "roots": ["d4 Nf6 c4 g6 Nc3 Bg7 e4 d6"],
+  "concept": "Black lets White build a big pawn centre (c4, d4, e4), then attacks it with ...e5 or ...c5. In the main lines the centre locks after White's d5, and the game becomes a race: Black storms White's king with ...f5, ...f4 and ...g5, while White attacks on the queenside with c5. It's dynamic and double-edged, and a favourite of attacking players.",
+  "plans": {
+    "white": [
+      "Use the extra space: in the closed centre, play for c5 (with b4, Nd2–c4 or Ne1–d3) to break through on the queenside.",
+      "Keep the king safe: Black's kingside storm is the main danger.",
+      "In the Sämisch (f3), castle long and attack with Be3, Qd2, h4–h5."
+    ],
+    "black": [
+      "Strike with ...e5 (or ...c5) once castled.",
+      "After White's d5, move the knight from f6 (to e8, d7 or h5) and play ...f5, then ...f4 and ...g5–g4.",
+      "Don't open the centre carelessly: the bishop on g7 does its work from behind the pawn chain."
+    ]
+  },
+  "notes": [
+    {"line": "d4 Nf6 c4 g6", "text": "King's Indian setup: Black will fianchetto, castle and only then challenge the centre."},
+    {"line": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6", "text": "White has the full centre. Black castles next and hits back with ...e5 (or ...c5). The main choices for White: Nf3 (Classical), f3 (Sämisch) or f4 (Four Pawns)."},
+    {"line": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5", "text": "Classical main line. After O-O Nc6 d5 Ne7 the centre locks and the races begin."},
+    {"line": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7", "text": "Mar del Plata: Black plays ...Ne8 or ...Nd7, then ...f5 and a kingside attack. White goes for b4 and c5, or Ne1–d3."},
+    {"line": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f3", "text": "Sämisch: White locks in a solid centre, usually followed by Be3, Qd2 and long castling with an h4–h5 attack. Black replies with ...c5, ...e5, or ...a6 and ...c6 aiming for ...b5."},
+    {"line": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f4", "text": "Four Pawns Attack: maximum centre, but over-extended. Black hits it at once with ...O-O and ...c5."},
+    {"line": "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 dxe5 dxe5 Qxd8 Rxd8", "text": "The Exchange line: queens come off early. Equal, and Black's pieces are fine; White gets no real edge from this."}
+  ],
+  "traps": [],
+  "aim": "In the closed main lines it's a race: Black's kingside attack (...f5, ...f4, ...g5) against White's queenside break (c5, often with b4). Whoever breaks through first usually wins. In the Sämisch, Black looks for central or queenside counterplay against White's long-castled king."
+}

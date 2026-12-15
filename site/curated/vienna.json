@@ -1,0 +1,34 @@
+{
+  "id": "vienna",
+  "name": "Vienna Game",
+  "side": "white",
+  "roots": ["e4 e5 Nc3"],
+  "concept": "White develops the queen's knight first. That keeps the f-pawn free for an early f4 (the Vienna Gambit), and the knight supports a later d5 or Nd5. It's flexible: White can choose a sharp gambit with f4 or a quiet setup with Bc4, d3 and g3.",
+  "plans": {
+    "white": [
+      "f4 to open the f-file and attack e5 (the Vienna Gambit).",
+      "Or the quiet route: Bc4, d3, Nf3 or Nge2 and castle. Simple development with pressure on f7.",
+      "Nd5 jumps are a recurring idea."
+    ],
+    "black": [
+      "Against f4, strike in the centre with ...d5. It's Black's most reliable answer.",
+      "Develop ...Nf6, ...Bc5 or ...Bb4 and castle quickly.",
+      "Watch f7: Bc4 plus Qh5 or Qf3 ideas can punish a slow ...Nf6."
+    ]
+  },
+  "notes": [
+    {"line": "e4 e5 Nc3", "text": "The Vienna. The knight protects e4 and keeps f4 available. Black's main answers are 2...Nf6 and 2...Nc6."},
+    {"line": "e4 e5 Nc3 Nf6", "text": "Most common. White chooses between f4 (gambit), Bc4 (pressure on f7) and g3 (a quiet fianchetto)."},
+    {"line": "e4 e5 Nc3 Nf6 f4", "text": "The Vienna Gambit. Black's best answer is ...d5, hitting back in the centre. Taking with ...exf4 lets White push e5 and gain space."},
+    {"line": "e4 e5 Nc3 Nf6 f4 d5", "text": "Main line: fxe5 Nxe4 Nf3 (or d3), and both sides have active pieces. Black is fine if they develop quickly."},
+    {"line": "e4 e5 Nc3 Nf6 f4 exf4", "text": "Risky for Black: e5 drives the knight back (...Ng8 is the main answer), and White gets a big centre and easy development."},
+    {"line": "e4 e5 Nc3 Nf6 Bc4", "text": "Pressure on f7. Black can grab e4 with ...Nxe4 (very sharp after Qh5) or play solidly with ...Nc6 or ...Bc5."},
+    {"line": "e4 e5 Nc3 Nf6 Bc4 Nxe4", "text": "The fork trick. The critical answer is Qh5!, threatening mate on f7; Black must find ...Nd6. This is the wild Frankenstein–Dracula line."},
+    {"line": "e4 e5 Nc3 Nc6", "text": "Solid. White usually continues Bc4 or f4, or g3 and Bg2 for a slow game."},
+    {"line": "e4 e5 Nc3 Bc5", "text": "Active. Nf3 transposes to normal development; Qg4 is a cheeky attacking try against g7."}
+  ],
+  "traps": [
+    {"name": "Legal's mate", "line": "e4 e5 Nc3 Nc6 Bc4 d6 Nf3 Bg4 Nxe5 Bxd1 Bxf7+ Ke7 Nd5#", "text": "When Black pins the f3 knight with ...Bg4, Nxe5! 'gives away' the queen. Taking it with ...Bxd1 allows Bxf7+ and Nd5 mate. In our data, Black scores 0% after ...Bxd1 below 1600. Black should play ...Nxe5 (or ...dxe5) and accept losing a pawn."}
+  ],
+  "aim": "In gambit lines White wants the open f-file and a kingside attack. In quiet lines it's a comfortable Italian-style game with d3, Bc4 and f4 later. Black wants the ...d5 break and fast castling."
+}

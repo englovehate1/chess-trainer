@@ -1,0 +1,68 @@
+{
+  "id": "french",
+  "name": "French Defence",
+  "side": "black",
+  "roots": [
+    "e4 e6"
+  ],
+  "concept": "...e6 and ...d5 challenge e4 straight away. The French leads to closed, strategic positions with pawn chains. Black attacks the base of White's chain (d4) with ...c5, and sometimes the head (e5) with ...f6. The downside is the light-squared bishop on c8, often blocked by Black's own pawns.",
+  "plans": {
+    "white": [
+      "Gain space with e5 and attack on the kingside, where the space advantage is.",
+      "Defend d4, the base of the pawn chain, with c3, Nf3 and sometimes Be3.",
+      "In the Winawer, use the bishop pair and the dark squares Black has weakened."
+    ],
+    "black": [
+      "Hit d4 with ...c5, ...Nc6 and ...Qb6 (and sometimes ...Ne7–f5).",
+      "Challenge e5 with ...f6 when the timing is right.",
+      "Find a job for the c8 bishop: ...b6 and ...Ba6, or ...Bd7–b5, or trade it."
+    ]
+  },
+  "notes": [
+    {
+      "line": "e4 e6",
+      "text": "The French. Black prepares ...d5 to challenge e4 at once. Almost always d4 d5 follows."
+    },
+    {
+      "line": "e4 e6 d4 d5",
+      "text": "The French. White's main choices: Nc3, Nd2 (Tarrasch), e5 (Advance) or exd5 (Exchange)."
+    },
+    {
+      "line": "e4 e6 d4 d5 e5",
+      "text": "Advance: Black attacks the chain at once with ...c5, then ...Nc6 and ...Qb6, piling up on d4."
+    },
+    {
+      "line": "e4 e6 d4 d5 Nc3 Bb4",
+      "text": "Winawer: e5 c5 a3 Bxc3+ bxc3 Ne7. Sharp: Black gives up the bishop to damage White's pawns; White gets the bishop pair and kingside chances."
+    },
+    {
+      "line": "e4 e6 d4 d5 Nc3 Nf6",
+      "text": "Classical: White chooses Bg5 or e5 (Steinitz: ...Nfd7 f4 c5). The fight over d4 and e5 begins."
+    },
+    {
+      "line": "e4 e6 d4 d5 Nd2",
+      "text": "Tarrasch: avoids the Winawer pin. ...c5 (often leading to an isolated pawn) or ...Nf6 are the main answers."
+    },
+    {
+      "line": "e4 e6 d4 d5 exd5 exd5",
+      "text": "Exchange: symmetrical and fairly equal. The c8 bishop is now free, which suits Black."
+    },
+    {
+      "line": "e4 e6 d4 d5 Nc3 dxe4",
+      "text": "Rubinstein: Black gives up the centre for a solid, slightly passive position, aiming for ...Nd7, ...Ngf6 and ...c5."
+    }
+  ],
+  "traps": [
+    {
+      "name": "Early Qxd4 and the Bb4 pin",
+      "line": "e4 e6 d4 c5 Nf3 cxd4 Qxd4 Nc6 Qc3 Bb4",
+      "text": "If White takes on d4 with the queen and steps to c3, ...Bb4 pins it to the king and wins it. The same trick works from the Sicilian."
+    },
+    {
+      "name": "Grabbing d4 in the Advance",
+      "line": "e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6 Bd3 cxd4 cxd4 Nxd4 Nxd4 Qxd4 Bb5+",
+      "text": "Winning the d4 pawn with ...Nxd4 and ...Qxd4 looks tempting, but Bb5+ is a discovered attack: after the check, White's d1 queen takes Black's queen on d4."
+    }
+  ],
+  "aim": "Black wants to undermine White's centre with ...c5 and ...f6, activate the bad bishop, and counter-attack on the queenside. White wants to keep the pawn on e5, cramp Black, and attack on the kingside."
+}
