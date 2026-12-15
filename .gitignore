@@ -1,3 +1,4 @@
 pipeline/.venv/
 __pycache__/
 *.pyc
+site/data/

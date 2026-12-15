@@ -1,7 +1,8 @@
 name: Deploy site
 
-# Publishes site/ to GitHub Pages on every push that changes it, when the
-# data job finishes, or by hand from the Actions tab.
+# Publishes site/ plus the latest opening data (the "data-latest" release) to
+# GitHub Pages. Runs on every push that changes site/, when the data job
+# finishes, or by hand from the Actions tab.
 on:
   push:
     branches: [main]
@@ -25,6 +26,17 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Add latest opening data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rm -rf site/data
+          if gh release download data-latest -p data.tar.gz -D /tmp; then
+            tar xzf /tmp/data.tar.gz -C site
+            du -sh site/data
+          else
+            echo "No data release yet"
+          fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

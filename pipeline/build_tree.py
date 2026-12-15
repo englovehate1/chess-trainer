@@ -6,12 +6,18 @@ of the two players), and counts White win / draw / Black win results for
 every move sequence up to a ply limit. Rare lines are pruned, transpositions
 are merged by position, and the result is written as compact JSON.
 
+In the cloud build each month is a separate job run with a low --min-games
+(e.g. 2) and a .json.gz output; merge_trees.py then sums the months by
+position and applies the real threshold, so transpositions are counted
+together before anything is thrown away.
+
 Usage (small local test):
   python build_tree.py --source https://database.lichess.org/standard/lichess_db_standard_rated_2026-11.pgn.zst \
       --max-games 200000 --max-ply 12 --min-games 20 --out ../site/data/tree-test.json
 """
 
 import argparse
+import gzip
 import io
 import json
 import re
@@ -107,7 +113,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--source", required=True)
     ap.add_argument("--max-games", type=int, default=200_000, help="games read from the stream (before filtering)")
-    ap.add_argument("--max-ply", type=int, default=12, help="depth for the whole tree")
+    ap.add_argument("--max-ply", type=int, default=16, help="depth for the whole tree")
     ap.add_argument("--min-games", type=int, default=20, help="drop moves seen fewer times than this (all bands)")
     ap.add_argument("--prune-every", type=int, default=500_000)
     ap.add_argument("--out", required=True)
@@ -200,7 +206,8 @@ def main():
         },
         "pos": positions,
     }
-    with open(args.out, "w", encoding="utf-8") as f:
+    opener = gzip.open if args.out.endswith(".gz") else open
+    with opener(args.out, "wt", encoding="utf-8") as f:
         json.dump(out, f, separators=(",", ":"))
     n_moves = sum(len(v) for v in positions.values())
     print(f"done: {kept:,} games kept of {read:,}; {len(positions):,} positions, {n_moves:,} moves; {time.time()-t0:.0f}s")
