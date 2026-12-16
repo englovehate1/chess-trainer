@@ -57,8 +57,6 @@ button { font: inherit; color: inherit; }
   color: var(--ink-2); font-weight: 500; white-space: nowrap;
 }
 .nav-link.active { background: var(--ink); color: var(--surface); }
-.nav-link.soon { color: var(--muted); cursor: default; }
-.nav-link.soon small { font-size: 10px; text-transform: uppercase; letter-spacing: .5px; margin-left: 3px; opacity: .8; }
 
 /* ---------- Page ---------- */
 .page { max-width: 1180px; margin: 0 auto; padding: 26px 20px 40px; }
@@ -437,7 +435,7 @@ body.drawer-open { overflow: hidden; }
   .board-col { position: static; }
   .header-inner { gap: 14px; padding: 8px 14px; }
   .brand-name { font-size: 18px; white-space: nowrap; }
-  .badge, .nav-link.soon { display: none; }
+  .badge { display: none; }
   .page { padding: 16px 12px 30px; }
   .intro { grid-template-columns: 1fr; margin-bottom: 16px; }
   .intro h1 { font-size: 26px; }
@@ -475,7 +473,7 @@ body.drawer-open { overflow: hidden; }
 }
 @media (min-width: 561px) { .move .pl .games { display: none; } }
 
-/* Mid widths: three menu links plus the rating pill need the room, so drop the wordmark. */
-@media (max-width: 900px) and (min-width: 561px) {
+/* Narrower mid widths: drop the wordmark so the menu and rating pill fit. */
+@media (max-width: 760px) and (min-width: 561px) {
   .brand-name { display: none; }
 }
