@@ -20,13 +20,16 @@ cg-board square.oc.move-dest {
 }
 cg-board square.move-dest:hover { background: rgba(180, 83, 42, 0.3); }
 
-/* Coordinates */
-.cg-wrap coords { font-family: system-ui, sans-serif; font-weight: 600; font-size: 10px; }
+
+/* Coordinates: lowercase, each in the colour that contrasts with its square.
+   a1 is dark: rank 1 and file a sit on dark squares (white's view). */
+.cg-wrap coords { font-family: system-ui, sans-serif; font-weight: 700; font-size: 11px; text-transform: none; }
+.cg-wrap coords coord { text-transform: none; }
 .cg-wrap coords.ranks coord:nth-child(odd),
-.cg-wrap coords.files coord:nth-child(even) { color: #f0dcc0; }
+.cg-wrap coords.files coord:nth-child(odd) { color: #f3e3cc; }
 .cg-wrap coords.ranks coord:nth-child(even),
-.cg-wrap coords.files coord:nth-child(odd) { color: #8a5f3c; }
+.cg-wrap coords.files coord:nth-child(even) { color: #7d5433; }
 .cg-wrap.orientation-black coords.ranks coord:nth-child(odd),
-.cg-wrap.orientation-black coords.files coord:nth-child(even) { color: #8a5f3c; }
+.cg-wrap.orientation-black coords.files coord:nth-child(odd) { color: #7d5433; }
 .cg-wrap.orientation-black coords.ranks coord:nth-child(even),
-.cg-wrap.orientation-black coords.files coord:nth-child(odd) { color: #f0dcc0; }
+.cg-wrap.orientation-black coords.files coord:nth-child(even) { color: #f3e3cc; }
