@@ -1,0 +1,54 @@
+{
+  "id": "slav",
+  "name": "Slav Defence",
+  "side": "black",
+  "tagline": "Hold d5 with the c-pawn and keep the light-squared bishop free.",
+  "roots": [
+    "d4 d5 c4 c6"
+  ],
+  "concept": "...c6 supports d5 without blocking the c8 bishop, which can still come out to f5 or g4. The Slav is solid like the QGD, but Black often grabs the c4 pawn and asks White to prove they can win it back.",
+  "plans": {
+    "white": [
+      "Play a4 to stop ...b5, then win back c4 with e3 and Bxc4 or with e4.",
+      "Build a big centre with e3/e4 and quick development; Qb3 often hits b7."
+    ],
+    "black": [
+      "Get the c8 bishop out (…Bf5 or …Bg4) before playing ...e6.",
+      "Take on c4 when White allows it, and free your game with ...c5 or ...e5 later."
+    ]
+  },
+  "notes": [
+    {
+      "line": "d4 d5 c4 c6",
+      "text": "The Slav. Black supports d5 with the c-pawn, so the c8 bishop stays free. White usually continues Nf3 and Nc3, or swaps with cxd5."
+    },
+    {
+      "line": "d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4",
+      "text": "Main line: Black takes c4. White usually plays a4 to stop ...b5; Black develops with ...Bf5, ...e6 and ...Bb4."
+    },
+    {
+      "line": "d4 d5 c4 c6 Nc3 Nf6 Nf3 e6",
+      "text": "Semi-Slav: the c6–d5–e6 triangle is very solid. The bishop goes to d6 or e7; ...dxc4 with ...b5, or ...e5, comes later."
+    },
+    {
+      "line": "d4 d5 c4 c6 Nc3 Nf6 Nf3 Bf5",
+      "text": "Bishop out before ...e6. Watch b7: if White plays Qb3, answer with ...Qb6 or ...Qc7."
+    },
+    {
+      "line": "d4 d5 c4 c6 Nf3 Nf6 e3",
+      "text": "Quiet e3 shuts in White's own bishop. Black should develop with ...Bf5 or ...Bg4 now, then ...e6."
+    },
+    {
+      "line": "d4 d5 c4 c6 cxd5 cxd5",
+      "text": "Exchange Slav: symmetrical and calm. Develop with ...Nc6, ...Nf6, ...Bf5 and ...e6; Black is close to equal."
+    }
+  ],
+  "traps": [
+    {
+      "name": "Qb3 hits b7 and d5",
+      "line": "d4 d5 c4 c6 Nc3 Bf5 cxd5 cxd5 Qb3 b6 Qxd5 Qxd5 Nxd5",
+      "text": "With the bishop gone from c8, Qb3 hits b7 and d5 together. ...b6? saves b7 but drops d5. Have d5 covered (…Nf6 or ...e6) before the bishop leaves, and meet Qb3 with ...Qb6."
+    }
+  ],
+  "aim": "Black wants a solid centre, the light-squared bishop outside the pawn chain, and a freeing ...c5 or ...e5 once developed. White wants e4 with a big centre, or lasting pressure on the queenside after a4 and Bxc4."
+}

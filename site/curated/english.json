@@ -1,0 +1,50 @@
+{
+  "id": "english",
+  "name": "English Opening",
+  "side": "white",
+  "tagline": "1.c4: control d5 from the side and keep every option open.",
+  "roots": [
+    "c4"
+  ],
+  "concept": "c4 controls d5 without committing the centre pawns. Against ...e5 it's a Sicilian with an extra move for White. It often turns into a Queen's Gambit or King's Indian when White plays d4.",
+  "plans": {
+    "white": [
+      "Fianchetto: Nc3, g3, Bg2, so the bishop hits the long diagonal.",
+      "Expand on the queenside with a3, Rb1 and b4."
+    ],
+    "black": [
+      "Take central space with ...e5, or ...d5 when it's safe.",
+      "Copy the set-up (...g6, ...Bg7) and break with ...d5 or ...b5."
+    ]
+  },
+  "notes": [
+    {
+      "line": "c4",
+      "text": "The English. White fights for d5 from the side. Black's main replies: ...e5, ...Nf6 and ...c5."
+    },
+    {
+      "line": "c4 e5",
+      "text": "Reversed Sicilian. Typical: Nc3, g3, Bg2, then Nf3 or e3 and d3. White plays on the queenside; Black has more central space."
+    },
+    {
+      "line": "c4 e5 Nc3 Nf6 g3",
+      "text": "Main line. Black plays ...d5 (an Open Sicilian with colours reversed), ...Bb4 or ...c6 with ...d5."
+    },
+    {
+      "line": "c4 Nf6",
+      "text": "Flexible. Nc3 and g3 keep it English; d4 moves into Queen's Gambit or King's Indian territory."
+    },
+    {
+      "line": "c4 c5",
+      "text": "Symmetrical English: Nc3, g3, Bg2, Nf3. Slow manoeuvring, with d4 or b4 as White's breaks."
+    }
+  ],
+  "traps": [
+    {
+      "name": "Mate on f2",
+      "line": "c4 e5 Nc3 Bc5 g3 Qf6 Bg2 Qxf2#",
+      "text": "...Bc5 and ...Qf6 both aim at f2. Playing g3 and Bg2 as if nothing happened allows ...Qxf2 mate. Cover f2 first with e3, Nf3 or Ne4."
+    }
+  ],
+  "aim": "White wants the long diagonal, queenside space (b4–b5) and a solid, flexible centre. Black wants central space with ...e5 or ...d5 and active pieces."
+}

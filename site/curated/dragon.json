@@ -1,0 +1,49 @@
+{
+  "id": "dragon",
+  "name": "Sicilian Dragon",
+  "side": "black",
+  "tagline": "Fianchetto on g7 and aim the Dragon bishop at the white queenside.",
+  "start": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6",
+  "roots": [
+    "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6"
+  ],
+  "concept": "Black puts the bishop on g7, where it aims along the long diagonal at d4, c3 and b2. Against the Yugoslav Attack the kings castle on opposite sides and both attack: speed decides.",
+  "plans": {
+    "white": [
+      "Yugoslav: Be3, f3, Qd2 and O-O-O, then h4–h5 to open the h-file.",
+      "Swap off the g7 bishop with Bh6 to weaken the black king."
+    ],
+    "black": [
+      "Castle, then ...Nc6, ...Bd7 or ...Be6, ...Rc8 and attack on the c-file.",
+      "Look for the exchange sacrifice ...Rxc3 to wreck White's queenside."
+    ]
+  },
+  "notes": [
+    {
+      "line": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6",
+      "text": "The Dragon. The bishop goes to g7. White's most dangerous plan is the Yugoslav Attack with Be3, f3 and Qd2."
+    },
+    {
+      "line": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3",
+      "text": "Yugoslav Attack: f3 stops ...Ng4 and supports g4. Next come Qd2 and O-O-O, then h4–h5. Black castles and starts counterplay quickly."
+    },
+    {
+      "line": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2",
+      "text": "Now ...Nc6 at once. This is a race, so slow moves like ...a6 cost too much: below 1600 Black scores under 30% after ...a6 here."
+    },
+    {
+      "line": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 Bc4",
+      "text": "9.Bc4: the bishop eyes f7 and d5. Black plays ...Bd7, ...Rc8 and ...Ne5–c4 to trade it off."
+    },
+    {
+      "line": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be2",
+      "text": "Classical: quieter, with White castling short. Black is comfortable after ...Bg7, ...O-O and ...Nc6."
+    },
+    {
+      "line": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Bc4",
+      "text": "Bc4 eyes f7. Black just continues ...Bg7, ...O-O and ...Nc6."
+    }
+  ],
+  "traps": [],
+  "aim": "Black wants pressure on the long diagonal and the c-file, with pieces flowing to the queenside where White's king lives. White wants to open the h-file and mate on h7, or trade the g7 bishop and leave Black's king weak."
+}

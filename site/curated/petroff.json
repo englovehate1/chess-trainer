@@ -1,0 +1,59 @@
+{
+  "id": "petroff",
+  "name": "Petroff Defence",
+  "side": "black",
+  "tagline": "Answer 2.Nf3 by hitting e4: solid, symmetrical, hard to beat.",
+  "roots": [
+    "e4 e5 Nf3 Nf6"
+  ],
+  "concept": "Instead of defending e5, Black counter-attacks e4. Top players use it as a solid drawing weapon. At club level White often avoids the main line with 3.Nc3 or 3.Bc4, so know those too.",
+  "plans": {
+    "white": [
+      "In the main line, use the small lead in development: d4, Bd3, O-O, c4.",
+      "Avoid symmetry with 3.Nc3 (Four Knights) or 3.Bc4."
+    ],
+    "black": [
+      "After 3.Nxe5, kick the knight with ...d6 before taking on e4.",
+      "Develop with ...Be7, ...O-O and ...Nc6, keeping the knight on e4 supported with ...d5."
+    ]
+  },
+  "notes": [
+    {
+      "line": "e4 e5 Nf3 Nf6",
+      "text": "The Petroff. Black hits e4 instead of defending e5. White's main replies: Nxe5, Nc3, Bc4 and d4."
+    },
+    {
+      "line": "e4 e5 Nf3 Nf6 Nxe5 d6",
+      "text": "Correct order: kick the knight first. After Nf3 Nxe4 d4 d5 Bd3 the position is symmetrical and solid."
+    },
+    {
+      "line": "e4 e5 Nf3 Nf6 Nxe5 Nxe4",
+      "text": "Copying straight away is risky: Qe2 pins the knight on the e-file. See the copycat trap."
+    },
+    {
+      "line": "e4 e5 Nf3 Nf6 Nxe5 Nc6",
+      "text": "The Stafford Gambit: a trappy pawn sacrifice. After Nxc6 dxc6 Black develops fast and sets traps; against a careful d3, Nc3 and Be2 it's dubious."
+    },
+    {
+      "line": "e4 e5 Nf3 Nf6 Nc3",
+      "text": "The most common reply at club level. ...Nc6 transposes to the Four Knights; ...Bb4 is also good."
+    },
+    {
+      "line": "e4 e5 Nf3 Nf6 Bc4",
+      "text": "Bc4 aims at f7. ...Nxe4 is fine (Nc3 Nxc3), or ...Nc6 transposes to the Two Knights."
+    }
+  ],
+  "traps": [
+    {
+      "name": "The copycat trap",
+      "line": "e4 e5 Nf3 Nf6 Nxe5 Nxe4 Qe2 Nf6 Nc6+",
+      "text": "After 3...Nxe4? Qe2, the natural retreat ...Nf6?? allows Nc6+: a discovered check from the queen, and the knight takes the black queen next. Play 3...d6 first."
+    },
+    {
+      "name": "Stafford: the queen offer",
+      "line": "e4 e5 Nf3 Nf6 Nxe5 Nc6 Nxc6 dxc6 d3 Bc5 Bg5 Nxe4 Bxd8 Bxf2+ Ke2 Bg4#",
+      "text": "In the Stafford, Bg5 looks strong, but ...Nxe4! offers the queen. Bxd8?? Bxf2+ Ke2 Bg4 is mate. As White, play dxe4 or Be3 instead of grabbing the queen."
+    }
+  ],
+  "aim": "Black wants equality: a solid centre with the knight on e4 (supported by ...d5), quick castling and few weaknesses. White wants a small lasting edge from the lead in development, often with c4 to undermine d5."
+}

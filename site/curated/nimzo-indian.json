@@ -1,0 +1,50 @@
+{
+  "id": "nimzo-indian",
+  "name": "Nimzo-Indian Defence",
+  "side": "black",
+  "tagline": "Pin the c3 knight and fight for e4 with pieces, not pawns.",
+  "roots": [
+    "d4 Nf6 c4 e6 Nc3 Bb4"
+  ],
+  "concept": "...Bb4 pins the c3 knight, so White can't easily play e4. Black is often happy to give the bishop for the knight, leaving White with doubled c-pawns. Black then plays against those pawns and controls the light squares.",
+  "plans": {
+    "white": [
+      "Win the two bishops (a3 or Qc2) and open the position for them.",
+      "Build the centre with e3, Bd3, Nf3 (or Ne2) and aim for e4 later."
+    ],
+    "black": [
+      "Castle, then strike the centre with ...d5 and/or ...c5.",
+      "After ...Bxc3, block the position and attack the doubled c-pawns: ...b6, ...Ba6, ...Nc6–a5."
+    ]
+  },
+  "notes": [
+    {
+      "line": "d4 Nf6 c4 e6 Nc3 Bb4",
+      "text": "The Nimzo-Indian. The pin stops e4 for now. White's main choices: Qc2, e3, Nf3 and a3."
+    },
+    {
+      "line": "d4 Nf6 c4 e6 Nc3 Bb4 Qc2",
+      "text": "Classical: if Black takes on c3, the queen recaptures, so no doubled pawns. Black usually castles and plays ...d5 or ...c5."
+    },
+    {
+      "line": "d4 Nf6 c4 e6 Nc3 Bb4 e3",
+      "text": "Rubinstein: solid development with Bd3 and Nf3 or Ne2. Black plays ...O-O, ...d5 and ...c5."
+    },
+    {
+      "line": "d4 Nf6 c4 e6 Nc3 Bb4 Nf3",
+      "text": "Flexible. Black can play ...O-O, ...d5 or ...b6. Bg5 next gives a double pin; ...h6 asks the bishop where it is going."
+    },
+    {
+      "line": "d4 Nf6 c4 e6 Nc3 Bb4 a3",
+      "text": "Sämisch: a3 forces ...Bxc3+ bxc3. White gets two bishops but doubled pawns; Black blocks with ...c5, ...b6 and hits c4 with ...Ba6 and ...Na5."
+    }
+  ],
+  "traps": [
+    {
+      "name": "Don't retreat to a5",
+      "line": "d4 Nf6 c4 e6 Nc3 Bb4 a3 Ba5 b4 Bb6 c5",
+      "text": "When a3 asks the bishop, take on c3. ...Ba5? meets b4 Bb6 c5, and the bishop is shut out of play (and can be trapped)."
+    }
+  ],
+  "aim": "Black wants quick development and the ...d5/...c5 breaks, or a blocked position where the doubled c-pawns are weak. White wants the two bishops in an open position and a big centre with e4."
+}

@@ -1,0 +1,50 @@
+{
+  "id": "alapin",
+  "name": "Alapin Sicilian",
+  "side": "white",
+  "tagline": "Prepare d4 with c3: a calm way to meet the Sicilian.",
+  "roots": [
+    "e4 c5 c3"
+  ],
+  "concept": "c3 prepares d4, so White can recapture with the c-pawn and keep two pawns in the centre. It avoids the huge theory of the Open Sicilian, and the positions are easy to understand.",
+  "plans": {
+    "white": [
+      "Build the e4–d4 centre and develop quickly: Nf3, Bd3 or Bc4, O-O.",
+      "Against ...d5 or ...Nf6, use the time Black's pieces lose in the centre."
+    ],
+    "black": [
+      "Hit the centre at once with ...d5 or ...Nf6.",
+      "If White gets an isolated d-pawn, blockade it on d5 and trade pieces."
+    ]
+  },
+  "notes": [
+    {
+      "line": "e4 c5 c3",
+      "text": "The Alapin. The idea is d4 next. Black's best answers hit the centre right away: ...d5 or ...Nf6."
+    },
+    {
+      "line": "e4 c5 c3 d5",
+      "text": "After exd5 Qxd5 d4, Black's queen sits in the centre. White develops with Nf3, Be2/Be3 and Na3; Black with ...Nc6, ...Bg4 and ...e6."
+    },
+    {
+      "line": "e4 c5 c3 Nf6",
+      "text": "...Nf6 hits e4: e5 Nd5 d4 cxd4 Nf3 (or cxd4). The knight on d5 is strong; White has space."
+    },
+    {
+      "line": "e4 c5 c3 Nc6 d4 cxd4 cxd4",
+      "text": "White has the full centre. Black must hit it with ...d5 now, or ...e6 and ...d5. Give Black time and e5 or d5 will cramp them."
+    },
+    {
+      "line": "e4 c5 c3 e6",
+      "text": "...e6 with ...d5 gives French-like positions; d4 then e5 is a common answer."
+    }
+  ],
+  "traps": [
+    {
+      "name": "The Qa4+ fork",
+      "line": "e4 c5 c3 d6 Nf3 Nf6 Be2 Nxe4 Qa4+",
+      "text": "e4 looks loose, but ...Nxe4? walks into Qa4+: it checks the king and takes the knight on the next move."
+    }
+  ],
+  "aim": "White wants a stable centre (e4 and d4) or, if Black breaks with ...d5, active pieces and a slight lead in development. An isolated d-pawn is fine if White keeps the pieces active."
+}
