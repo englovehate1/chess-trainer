@@ -11,6 +11,13 @@ In the cloud build each month is a separate job run with a low --min-games
 position and applies the real threshold, so transpositions are counted
 together before anything is thrown away.
 
+Masters mode (--masters): reads the Lichess broadcast dumps (over-the-board
+games, CC BY-SA 4.0), keeps standard games where both players are rated at
+least --min-elo, ignores the time control, and drops duplicate relays.
+
+Chunks: --skip-games N skips the first N games of the stream cheaply, so one
+month can be split over several parallel jobs.
+
 Usage (small local test):
   python build_tree.py --source https://database.lichess.org/standard/lichess_db_standard_rated_2026-11.pgn.zst \
       --max-games 200000 --max-ply 12 --min-games 20 --out ../site/data/tree-test.json
@@ -40,7 +47,7 @@ DEEP_ROOTS = {
     # Curated openings (site/curated). Broad roots get less extra depth than
     # narrow ones, so the path cap isn't spent on rare side lines.
     "e4 e5 Nf3 Nc6 Bc4": 28,                   # Italian
-    "e4 e5 Nf3 Nc6 Bb5": 28,                   # Ruy Lopez
+    "e4 e5 Nf3 Nc6 Bb5": 34,                   # Ruy Lopez
     "e4 e5 Nf3 Nc6 d4": 24,                    # Scotch
     "e4 e5 Nc3": 22,                           # Vienna
     "e4 e5 f4": 22,                            # King's Gambit
@@ -49,7 +56,7 @@ DEEP_ROOTS = {
     "d4 Nf6 Bf4": 22,                          # London vs ...Nf6
     "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6": 30,  # Najdorf
     "e4 c6": 24,                               # Caro-Kann
-    "e4 e6": 22,                               # French
+    "e4 e6": 28,                               # French
     "e4 d5": 22,                               # Scandinavian
     "e4 d6 d4 Nf6 Nc3 g6": 24,                 # Pirc
     "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6": 26,          # King's Indian
@@ -109,6 +116,17 @@ def open_stream(source):
     return io.TextIOWrapper(reader, encoding="utf-8", errors="replace")
 
 
+def skip_games(stream, n):
+    """Consume the first n games quickly (count [Event lines, no parsing)."""
+    seen = 0
+    for line in stream:
+        if line.startswith("[Event "):
+            seen += 1
+            if seen > n:
+                return
+    return
+
+
 def games(stream):
     """Yield (headers, movetext) pairs with a minimal line-based PGN parser."""
     headers, moves = {}, []
@@ -133,7 +151,10 @@ def games(stream):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--source", required=True)
+    ap.add_argument("--source", required=True, nargs="+", help="one or more URLs or paths")
+    ap.add_argument("--skip-games", type=int, default=0, help="skip this many games first (chunked builds)")
+    ap.add_argument("--masters", action="store_true", help="broadcast games: rating filter, no time-control filter")
+    ap.add_argument("--min-elo", type=int, default=2200, help="masters mode: both players at least this rating")
     ap.add_argument("--max-games", type=int, default=200_000, help="games read from the stream (before filtering)")
     ap.add_argument("--max-ply", type=int, default=16, help="depth for the whole tree")
     ap.add_argument("--min-games", type=int, default=20, help="drop moves seen fewer times than this (all bands)")
@@ -167,7 +188,19 @@ def main():
         print(f"pruned at {read:,} read: {before:,}->{len(slot):,} paths (dropped <= {floor})", flush=True)
 
     zeros = array("I", [0] * W)
-    for headers, movetext in games(open_stream(args.source)):
+    seen_games = set()
+
+    def all_games():
+        for src in args.source:
+            stream = open_stream(src)
+            if args.skip_games:
+                t = time.time()
+                skip_games(stream, args.skip_games)
+                print(f"skipped {args.skip_games:,} games in {time.time()-t:.0f}s", flush=True)
+            yield from games(stream)
+            print(f"finished {src}", flush=True)
+
+    for headers, movetext in all_games():
         read += 1
         if read > args.max_games:
             break
@@ -176,15 +209,29 @@ def main():
             we, be = int(headers["WhiteElo"]), int(headers["BlackElo"])
         except (KeyError, ValueError):
             continue
-        if res is None or not speed_ok(headers.get("TimeControl", "-")):
+        if res is None:
             continue
+        if args.masters:
+            if min(we, be) < args.min_elo or headers.get("FEN") or headers.get("Variant", "Standard") != "Standard":
+                continue
+        elif not speed_ok(headers.get("TimeControl", "-")):
+            continue
+        moves = san_moves(movetext, deepest)
+        if args.masters:
+            # The same game is often relayed by more than one broadcast.
+            key = (headers.get("White"), headers.get("Black"), headers.get("Date"), " ".join(moves[:40]))
+            if key in seen_games:
+                continue
+            seen_games.add(key)
+            if len(moves) < 8:  # forfeits and unfinished relays
+                continue
         kept += 1
         idx = band_of(we, be) * 3 + res
-        moves = san_moves(movetext, deepest)
         limit = args.max_ply
-        for root, ply in deep.items():
-            if tuple(moves[: len(root)]) == root:
-                limit = max(limit, ply)
+        if not args.masters:
+            for root, ply in deep.items():
+                if tuple(moves[: len(root)]) == root:
+                    limit = max(limit, ply)
         path = ""
         for k, mv in enumerate(moves[:limit]):
             path = mv if k == 0 else path + " " + mv
@@ -241,13 +288,15 @@ def main():
         "bands": BAND_LABELS,
         "results": ["white", "draw", "black"],
         "meta": {
-            "source": args.source,
+            "source": args.source[0] if len(args.source) == 1 else f"{len(args.source)} files",
+            "skip_games": args.skip_games,
+            "masters": args.masters,
             "games_read": read - 1 if read > args.max_games else read,
             "games_kept": kept,
             "max_ply": args.max_ply,
             "deep_roots": DEEP_ROOTS,
             "min_games": args.min_games,
-            "speeds": "blitz+rapid+classical",
+            "speeds": "all (over the board)" if args.masters else "blitz+rapid+classical",
         },
         "pos": positions,
     }

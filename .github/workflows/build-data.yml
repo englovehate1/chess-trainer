@@ -2,8 +2,10 @@ name: Build opening data
 
 # Builds the opening data in the cloud, several Lichess months at once:
 #   plan  -> picks the months (default: the last 12)
-#   build -> one parallel job per month: streams that month's dump and writes
-#            a partial tree
+#   build -> parallel jobs per month and chunk: each streams its share of that
+#            month's dump and writes a partial tree
+#   masters -> one job over the Lichess broadcast dumps (over-the-board games,
+#            CC BY-SA 4.0), both players 2200+, written as a separate tree
 #   merge -> sums the months by position, applies the threshold, splits the
 #            result into shards, publishes it as the "data-latest" release
 #            and redeploys the site
@@ -18,8 +20,11 @@ on:
         description: "How many recent months to use (one parallel job each)"
         default: "12"
       games_per_month:
-        description: "Games to read from each month's stream"
+        description: "Games to read per chunk of each month's stream"
         default: "20000000"
+      chunks:
+        description: "Chunks per month (each reads games_per_month more games)"
+        default: "3"
       max_ply:
         description: "Depth for the whole tree (curated openings go deeper)"
         default: "20"
@@ -28,7 +33,7 @@ on:
         default: "26000000"
       min_games:
         description: "Final threshold: drop moves seen fewer times than this"
-        default: "20"
+        default: "10"
 
 permissions:
   contents: write
@@ -43,19 +48,22 @@ env:
   GAMES: ${{ inputs.games_per_month || '20000000' }}
   MAX_PLY: ${{ inputs.max_ply || '20' }}
   MAX_PATHS: ${{ inputs.max_paths || '26000000' }}
-  MIN_GAMES: ${{ inputs.min_games || '20' }}
+  MIN_GAMES: ${{ inputs.min_games || '10' }}
+  CHUNKS: ${{ inputs.chunks || '3' }}
 
 jobs:
   plan:
     runs-on: ubuntu-latest
     outputs:
       months: ${{ steps.pick.outputs.months }}
+      chunks: ${{ steps.pick.outputs.chunks }}
     steps:
       - id: pick
         run: |
           first=$(date -u +%Y-%m-01)
           months=$(for i in $(seq 1 "$MONTHS_BACK"); do date -u -d "$first -$i month" +%Y-%m; done | jq -R . | jq -sc .)
           echo "months=$months" >> "$GITHUB_OUTPUT"
+          echo "chunks=$(seq 0 $((CHUNKS - 1)) | jq -sc .)" >> "$GITHUB_OUTPUT"
           echo "Months: $months"
 
   build:
@@ -66,27 +74,56 @@ jobs:
       fail-fast: false
       matrix:
         month: ${{ fromJson(needs.plan.outputs.months) }}
+        chunk: ${{ fromJson(needs.plan.outputs.chunks) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
       - run: pip install -r pipeline/requirements.txt
-      - name: Build partial tree for ${{ matrix.month }}
+      - name: Build partial tree for ${{ matrix.month }} chunk ${{ matrix.chunk }}
         run: |
           python pipeline/build_tree.py \
             --source "https://database.lichess.org/standard/lichess_db_standard_rated_${{ matrix.month }}.pgn.zst" \
+            --skip-games $(( ${{ matrix.chunk }} * GAMES )) \
             --max-games "$GAMES" --max-ply "$MAX_PLY" --max-paths "$MAX_PATHS" --min-games 2 \
-            --out "partial-${{ matrix.month }}.json.gz"
+            --out "partial-${{ matrix.month }}-${{ matrix.chunk }}.json.gz"
           ls -l partial-*.json.gz
       - uses: actions/upload-artifact@v4
         with:
-          name: partial-${{ matrix.month }}
-          path: partial-${{ matrix.month }}.json.gz
+          name: partial-${{ matrix.month }}-${{ matrix.chunk }}
+          path: partial-${{ matrix.month }}-${{ matrix.chunk }}.json.gz
+          retention-days: 3
+
+  masters:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r pipeline/requirements.txt
+      - name: Download the broadcast dumps
+        run: |
+          mkdir -p bc
+          curl -sfL https://database.lichess.org/ | grep -oE 'broadcast/lichess_db_broadcast_[0-9-]+\.pgn\.zst' | sort -u > bc/list.txt
+          wc -l bc/list.txt
+          while read -r f; do curl -sfL -o "bc/$(basename "$f")" "https://database.lichess.org/$f"; done < bc/list.txt
+          du -sh bc
+      - name: Build the masters tree
+        run: |
+          python pipeline/build_tree.py --masters --min-elo 2200 --source bc/*.pgn.zst \
+            --max-games 100000000 --max-ply 40 --max-paths "$MAX_PATHS" --min-games 2 \
+            --out partial-masters.json.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: masters-partial
+          path: partial-masters.json.gz
           retention-days: 3
 
   merge:
-    needs: [plan, build]
+    needs: [plan, build, masters]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
@@ -100,6 +137,11 @@ jobs:
           pattern: partial-*
           merge-multiple: true
           path: partials
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: masters-partial
+          path: masters
       - name: Opening names
         run: |
           mkdir -p openings
@@ -110,7 +152,7 @@ jobs:
         env:
           MONTHS: ${{ needs.plan.outputs.months }}
         run: |
-          want=$(echo "$MONTHS" | jq length)
+          want=$(( $(echo "$MONTHS" | jq length) * CHUNKS ))
           have=$(ls partials/*.json.gz | wc -l)
           echo "partials: $have of $want"
           # Publishing with months missing would quietly shrink the live data.
@@ -119,7 +161,15 @@ jobs:
         run: |
           ls -l partials
           python pipeline/merge_trees.py "partials/*.json.gz" \
-            --min-games "$MIN_GAMES" --openings-dir openings --out-dir out/data
+            --min-games "$MIN_GAMES" --shards 1024 --openings-dir openings --out-dir out/data
+          # Masters tree (optional: the site works without it).
+          if ls masters/*.json.gz >/dev/null 2>&1; then
+            python pipeline/merge_trees.py "masters/*.json.gz" --min-games 5 --shards 256 \
+              --label "Lichess broadcasts (over-the-board games), both players rated 2200+, CC BY-SA 4.0" \
+              --out-dir out/data/masters
+          else
+            echo "::warning::No masters tree this run"
+          fi
           python pipeline/make_openings.py --openings-dir openings --data-dir out/data --out out/data/openings.json
           cat out/data/meta.json
           du -sh out/data

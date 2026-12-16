@@ -66,6 +66,7 @@ def main():
     ap.add_argument("--shards", type=int, default=256)
     ap.add_argument("--openings-dir", default=None)
     ap.add_argument("--out-dir", required=True)
+    ap.add_argument("--label", default="", help="free text stored in meta.json (e.g. the source)")
     args = ap.parse_args()
 
     files = sorted({p for pat in args.partials for p in glob.glob(pat)})
@@ -75,7 +76,8 @@ def main():
         part = load(path)
         bands = part["bands"]
         meta = part["meta"]
-        months.append(meta["source"].rsplit("_", 1)[-1].replace(".pgn.zst", ""))
+        if "lichess_db_standard" in meta["source"]:
+            months.append(meta["source"].rsplit("_", 1)[-1].replace(".pgn.zst", ""))
         kept += meta["games_kept"]
         read += meta["games_read"]
         for epd, moves in part["pos"].items():
@@ -108,7 +110,8 @@ def main():
         "v": 2,
         "bands": bands,
         "results": ["white", "draw", "black"],
-        "months": sorted(months),
+        "months": sorted(set(months)),
+        "parts": len(files),
         "games_read": read,
         "games_kept": kept,
         "positions": n_pos,
@@ -117,6 +120,7 @@ def main():
         "shards": args.shards,
         "speeds": "blitz+rapid+classical",
         "built": time.strftime("%Y-%m-%d", time.gmtime()),
+        "label": args.label,
     }
     with open(os.path.join(args.out_dir, "meta.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, indent=1)
