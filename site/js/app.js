@@ -94,7 +94,8 @@ async function render() {
   $('btn-start').disabled = $('btn-back').disabled = state.cursor === 0;
   $('btn-fwd').disabled = $('btn-end').disabled = state.cursor >= state.line.length;
 
-  const counts = await data.node(epdOf(g));
+  const [counts, masters] = await Promise.all([data.node(epdOf(g)), data.mastersNode(epdOf(g))]);
+  state.masters = masters;
   // With no data here, check the previous position: if plenty of games played the
   // last move, the data stopped following them (a depth limit), not the players.
   const parent = !counts && state.cursor > 0 ? await data.node(epdOf(gameAt(state.cursor - 1))) : null;
@@ -102,6 +103,8 @@ async function render() {
   if (token !== state.token) return;
   renderOpeningName();
   renderMoves(g, counts, parent);
+  renderBook(g, counts, masters, token);
+  renderWiki(token);
   renderVariations(token);
 }
 
@@ -311,8 +314,8 @@ function renderMoves(g, counts, parent) {
     const lastSan = state.line[state.cursor - 1];
     const reached = parent && parent[lastSan] ? data.tally(parent[lastSan], 0, maxBand).n : 0;
     list.innerHTML = reached >= data.getMeta().min_games
-      ? `<li class="empty-state"><strong>The data stops here</strong>${reached.toLocaleString()} games reached this position, but the database doesn't follow games this deep in this line (to keep the data a manageable size), so there are no move statistics from here. Turn on <b>Eval</b> for Stockfish's view.</li>`
-      : `<li class="empty-state"><strong>Out of book</strong>Fewer than ${data.getMeta().min_games} games at any rating reached this position, so there's no data from here. Turn on <b>Eval</b> for Stockfish's view.</li>`;
+      ? `<li class="empty-state"><strong>The data stops here</strong>${reached.toLocaleString()} games reached this position, but the database doesn't follow games this deep in this line (to keep the data a manageable size), so there are no move statistics at club level from here.</li>`
+      : `<li class="empty-state"><strong>Out of book</strong>Fewer than ${data.getMeta().min_games} games at any rating reached this position, so there's no club data from here.</li>`;
     $('summary').innerHTML = '';
     $('moves-sub').textContent = '';
     drawArrows();
@@ -377,6 +380,7 @@ function renderMoves(g, counts, parent) {
   const tags = r => {
     const t = [];
     if (r.note) t.push('<span class="tag note" title="There is a note on this move">Note</span>');
+    if (bookMoves().has(r.san)) t.push('<span class="tag book" title="Played regularly in master games (over the board, 2200+)">Book</span>');
     if (r.pop) t.push('<span class="tag pop" title="Played most often at this rating">Most played</span>');
     if (r.best) t.push(`<span class="tag best" title="Best score for ${white ? 'White' : 'Black'} at this rating (moves played in at least 3% of games)">Best results</span>`);
     return t.length ? `<span class="tags">${t.join('')}</span>` : '';
@@ -403,6 +407,104 @@ function renderMoves(g, counts, parent) {
     </li>`).join('');
   drawArrows();
   data.prefetch(rows.slice(0, 6).map(r => r.epd));
+}
+
+// ---------- master games, engine moves, Wikibooks ----------
+const MASTER_MIN_SHARE = 0.05, MASTER_MIN_GAMES = 5;
+function bookMoves() {
+  const m = state.masters;
+  if (!m) return new Set();
+  const n = s => data.tally(m[s], 0, 6).n;
+  const total = Object.keys(m).reduce((a, s) => a + n(s), 0);
+  return new Set(Object.keys(m).filter(s => n(s) >= MASTER_MIN_GAMES && n(s) / total >= MASTER_MIN_SHARE));
+}
+
+function moveRow(r, total, i, extra = '') {
+  return `
+    <li class="move" tabindex="0" data-san="${esc(r.san)}">
+      <span class="who"><span class="san">${esc(r.san)}${extra}</span>${r.name ? `<span class="name" title="${esc(r.name)}">${esc(r.name)}</span>` : ''}</span>
+      <span class="pl"><span class="played">${pct(r.t.n, total).toFixed(pct(r.t.n, total) < 10 ? 1 : 0)}%</span>
+        <span class="share"><i style="width:${pct(r.t.n, i)}%"></i></span>
+        <span class="games">${fmtCount(r.t.n)} games</span></span>
+      ${resultsBar(r.t)}
+      <span class="num">${fmtCount(r.t.n)}</span>
+    </li>`;
+}
+
+function renderBook(g, counts, masters, token) {
+  const card = $('book'), list = $('book-list');
+  card.classList.remove('engine');
+  if (masters) {
+    const curName = data.nameOf(epdOf(g));
+    const club = counts ? new Set(Object.keys(counts)) : new Set();
+    const mrows = Object.entries(masters).map(([san, c]) => {
+      const child = new Chess(g.fen()); child.move(san);
+      return { san, t: data.tally(c, 0, 6), name: shortName(data.nameOf(epdOf(child)), curName) };
+    }).sort((a, b) => b.t.n - a.t.n).slice(0, 5);
+    const total = Object.values(masters).reduce((a, c) => a + data.tally(c, 0, 6).n, 0);
+    $('book-title').textContent = 'Master games';
+    $('book-sub').textContent = `${total.toLocaleString()} games`;
+    $('book-intro').innerHTML = counts
+      ? 'Over-the-board games between players rated 2200+. Moves marked <span class="tag book">Book</span> above are the ones masters play.'
+      : '<b>The theory continues here.</b> Too few club games reach this position, but masters have played it: these are their moves.';
+    list.innerHTML = mrows.map(r => moveRow(r, total, mrows[0].t.n, !club.has(r.san) && counts ? '<span class="tags"><span class="tag up" title="Rare at club level">Masters only</span></span>' : '')).join('');
+    card.hidden = false;
+    return;
+  }
+  if (counts || g.isGameOver()) { card.hidden = true; return; }
+  // Neither club games nor master games: ask Stockfish for its top moves.
+  card.hidden = false;
+  card.classList.add('engine');
+  $('book-title').textContent = 'Engine suggestions';
+  $('book-sub').textContent = 'Stockfish';
+  $('book-intro').innerHTML = 'Neither club games nor master games go this far, so these are Stockfish\'s top moves. They are not book moves: the engine is often right, but human games may go elsewhere.';
+  list.innerHTML = '<li class="empty-state">Stockfish is thinking…</li>';
+  engine.top(g.fen(), 3, 14).then(lines => {
+    if (token !== state.token || !lines) return;
+    const white = g.turn() === 'w';
+    list.innerHTML = lines.map(l => {
+      const c = new Chess(g.fen());
+      const sans = [];
+      for (const u of l.pv.slice(0, 5)) {
+        try { sans.push(c.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }).san); } catch { break; }
+      }
+      const ev = l.mate !== null ? `Mate in ${Math.abs(l.mate)}` : `${l.cp > 0 ? '+' : ''}${(l.cp / 100).toFixed(1)}`;
+      return `<li class="move engine-line" tabindex="0" data-san="${esc(sans[0] || '')}">
+        <span class="who"><span class="san">${esc(sans[0] || '')}</span><span class="name">${esc(contText(sans, g.moveNumber(), white))}</span></span>
+        <span class="ev">${ev}</span></li>`;
+    }).join('');
+    if (state.evalOn) renderEval(gameAt(state.cursor));
+  });
+}
+
+// "12.Nf3 Nc6 13.Bb5" for a line starting at move number n.
+function contText(sans, n, white) {
+  return sans.map((m, i) => {
+    const w = white ? i % 2 === 0 : i % 2 === 1;
+    const num = n + Math.floor((i + (white ? 0 : 1)) / 2);
+    return w ? `${num}.${m}` : (i === 0 ? `${num}…${m}` : m);
+  }).join(' ');
+}
+
+// A Wikibooks "Chess Opening Theory" page for this exact move order, if one exists.
+const wikiCache = new Map();
+function wikiTitle(line) {
+  return 'Chess_Opening_Theory/' + line.map((san, i) => (i % 2 === 0 ? `${i / 2 + 1}._${san}` : `${(i - 1) / 2 + 1}...${san}`)).join('/');
+}
+async function renderWiki(token) {
+  const el = $('wiki');
+  el.hidden = true;
+  const line = state.line.slice(0, state.cursor);
+  if (!line.length || line.length > 30) return;
+  const title = wikiTitle(line);
+  if (!wikiCache.has(title)) {
+    wikiCache.set(title, fetch(`https://en.wikibooks.org/w/api.php?action=query&format=json&origin=*&titles=${encodeURIComponent(title)}`)
+      .then(r => r.json()).then(j => !Object.keys(j.query.pages).includes('-1')).catch(() => false));
+  }
+  const ok = await wikiCache.get(title);
+  if (!ok || token !== state.token) return;
+  el.innerHTML = `<a href="https://en.wikibooks.org/wiki/${encodeURI(title)}" target="_blank" rel="noopener">Read about this position on Wikibooks ›</a>`;
+  el.hidden = false;
 }
 
 function drawArrows() {
@@ -435,6 +537,14 @@ $('moves').addEventListener('mouseover', e => {
   if (i !== state.hover) { state.hover = i; drawArrows(); }
 });
 $('moves').addEventListener('mouseleave', () => { state.hover = null; drawArrows(); });
+$('book-list').addEventListener('click', e => {
+  const li = e.target.closest('li[data-san]');
+  if (li && li.dataset.san) play(li.dataset.san);
+});
+$('book-list').addEventListener('keydown', e => {
+  const li = e.target.closest('li[data-san]');
+  if (li && li.dataset.san && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); play(li.dataset.san); }
+});
 $('history').addEventListener('click', e => {
   const b = e.target.closest('button[data-ply]');
   if (b) go(+b.dataset.ply);

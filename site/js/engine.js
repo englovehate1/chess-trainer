@@ -9,6 +9,8 @@ let ready = null;
 let job = null;      // { fen, white, onInfo, resolve, last }
 let skip = 0;        // bestmove lines still owed by searches we stopped
 let skill = 20;
+let multi = 1;     // current MultiPV setting
+function setMulti(n) { if (n !== multi) { send('setoption name MultiPV value ' + n); multi = n; } }
 
 function send(cmd) { worker.postMessage(cmd); }
 
@@ -34,7 +36,9 @@ function parseInfo(line) {
   const mate = line.match(/ score mate (-?\d+)/);
   const pv = (line.match(/ pv (.+)$/) || [])[1];
   if (!cp && !mate) return;
-  if (/ multipv (\d+)/.test(line) && !/ multipv 1 /.test(line)) return;
+  const mpv = +(line.match(/ multipv (\d+)/) || [0, 1])[1];
+  if (job.lines && pv) job.lines[mpv - 1] = { cp: cp ? (job.white ? 1 : -1) * +cp[1] : null, mate: mate ? (job.white ? 1 : -1) * +mate[1] : null, pv: pv.split(' '), depth };
+  if (mpv !== 1) return;
   // UCI scores are from the side to move; convert to White's point of view.
   const sign = job.white ? 1 : -1;
   let m = mate ? +mate[1] : null;
@@ -55,6 +59,7 @@ function onBest(line) {
   job = null;
   if (!j) return;
   const move = line.split(' ')[1];
+  if (j.lines) return j.resolve(j.lines.filter(Boolean));
   j.resolve({ ...(j.last || { cp: 0, mate: null, fen: j.fen }), best: move && move !== '(none)' ? move : null });
 }
 
@@ -62,6 +67,7 @@ async function run(fen, go, onInfo, level = 20) {
   await start();
   if (job) { send('stop'); skip++; job.resolve(null); job = null; }
   if (level !== skill) { send(`setoption name Skill Level value ${level}`); skill = level; }
+  setMulti(1);
   return new Promise(resolve => {
     job = { fen, white: fen.split(' ')[1] === 'w', onInfo, resolve, last: null };
     send('position fen ' + fen);
@@ -83,6 +89,19 @@ export function evaluate(fen, depth = 12) {
 export async function play(fen, level = 10, movetime = 400) {
   const r = await run(fen, 'go movetime ' + movetime, null, level);
   return r && r.best;
+}
+
+/** The top n moves (MultiPV) at a fixed depth: [{cp, mate, pv: [uci...]}] from White's view, or null if interrupted. */
+export async function top(fen, n = 3, depth = 14) {
+  await start();
+  if (job) { send('stop'); skip++; job.resolve(null); job = null; }
+  if (skill !== 20) { send('setoption name Skill Level value 20'); skill = 20; }
+  setMulti(n);
+  return new Promise(resolve => {
+    job = { fen, white: fen.split(' ')[1] === 'w', onInfo: null, resolve, last: null, lines: [] };
+    send('position fen ' + fen);
+    send('go depth ' + depth);
+  });
 }
 
 export function stop() {

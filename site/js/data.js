@@ -61,3 +61,32 @@ export function tally(counts, lo, hi) {
   }
   return { w, d, b, n: w + d + b };
 }
+
+// ---------- masters tree (data/masters/, optional) ----------
+// Over-the-board games from the Lichess broadcasts, both players 2200+.
+// Same format as the club data; all games sit in the top band.
+let mMeta;          // undefined: not loaded yet; null: not available
+const mShards = new Map();
+
+async function mastersMeta() {
+  if (mMeta !== undefined) return mMeta;
+  try {
+    const r = await fetch(BASE + 'masters/meta.json');
+    mMeta = r.ok ? await r.json() : null;
+  } catch { mMeta = null; }
+  return mMeta;
+}
+export const getMastersMeta = () => mMeta || null;
+
+/** Moves masters played from a position: { san: counts } or null. */
+export async function mastersNode(epd) {
+  const m = await mastersMeta();
+  if (!m) return null;
+  const i = fnv1a32(epd) % m.shards;
+  if (!mShards.has(i)) {
+    mShards.set(i, fetch(`${BASE}masters/shards/${String(i).padStart(3, '0')}.json`)
+      .then(r => (r.ok ? r.json() : {}))
+      .catch(() => { mShards.delete(i); return {}; }));
+  }
+  return (await mShards.get(i))[epd] || null;
+}

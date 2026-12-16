@@ -99,6 +99,16 @@ button { font: inherit; color: inherit; }
 .tag { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; padding: 1px 6px; border-radius: 99px; white-space: nowrap; }
 .tag.pop { background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--line); }
 .tag.best { background: #e4efd9; color: #3f6526; border: 1px solid #cfe0bf; }
+.tag.book { background: #e3efe9; color: #1f5f4f; border: 1px solid #c6ddd3; }
+.book-card .card-head h3 { margin: 0; }
+.book-intro { font-size: 13.5px; color: var(--ink-2); margin: 4px 0 10px; line-height: 1.45; }
+.book-card.engine .book-intro { color: var(--muted); }
+.engine-line { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.engine-line .ev { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--ink-2); }
+.engine-line .name { white-space: normal; }
+.wiki-link { margin: 10px 4px 2px; font-size: 13.5px; }
+.wiki-link a { color: var(--accent); font-weight: 600; text-decoration: none; }
+.wiki-link a:hover { text-decoration: underline; }
 .tag.up { background: #ece6f3; color: #4f3f72; border: 1px solid #d9cfe6; }
 .higher-head { list-style: none; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); padding: 14px 8px 4px; border-top: 1px dashed var(--line); margin-top: 6px; }
 .move.higher { opacity: .82; }

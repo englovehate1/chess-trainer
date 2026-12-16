@@ -102,6 +102,15 @@
           <span>Move</span><span>Played</span><span>Results <em class="k-w">White</em> · <em class="k-d">Draw</em> · <em class="k-b">Black</em></span><span class="num">Games</span>
         </div>
         <ul class="moves" id="moves"></ul>
+        <p class="wiki-link" id="wiki" hidden></p>
+      </div>
+      <div class="card book-card" id="book" hidden>
+        <div class="card-head">
+          <h3 id="book-title">Master games</h3>
+          <span class="hint" id="book-sub"></span>
+        </div>
+        <p class="book-intro" id="book-intro"></p>
+        <ul class="moves book-moves" id="book-list"></ul>
       </div>
       <details class="card vars-card" id="vars" hidden>
         <summary class="card-head"><h3>Variations from here</h3><span class="hint" id="vars-sub"></span></summary>
@@ -121,7 +130,7 @@
 </aside>
 
 <footer class="site-footer">
-  <p id="data-credit">Game data: <a href="https://database.lichess.org/" rel="noopener">Lichess open database</a> (CC0).</p>
+  <p id="data-credit">Game data: <a href="https://database.lichess.org/" rel="noopener">Lichess open database</a> (CC0). Master games: <a href="https://database.lichess.org/#broadcasts" rel="noopener">Lichess broadcasts</a> (CC BY-SA 4.0). Theory pages: <a href="https://en.wikibooks.org/wiki/Chess_Opening_Theory" rel="noopener">Wikibooks</a>.</p>
   <p>Board: <a href="https://github.com/lichess-org/chessground" rel="noopener">chessground</a> · Rules: <a href="https://github.com/jhlywa/chess.js" rel="noopener">chess.js</a> · <a href="https://github.com/englovehate1/chess-trainer" rel="noopener">Source code</a> (GPL-3.0)</p>
 </footer>
 
